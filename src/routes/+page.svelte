@@ -3,10 +3,14 @@
 	import { onMount } from 'svelte';
 	import QuickAddModal from '$lib/components/QuickAddModal.svelte';
 	import TradesTable from '$lib/components/TradesTable.svelte';
+	import UnifiedAnalytics from '$lib/components/UnifiedAnalytics.svelte';
+	import SettingsDropdown from '$lib/components/SettingsDropdown.svelte';
+	import XPDisplay from '$lib/components/XPDisplay.svelte';
 
 	let showQuickAdd = false;
 	let marketTypeFilter: 'all' | 'traditional' | 'prediction' = 'all';
 	let refreshKey = 0; // Used to trigger table refresh
+	let analyticsExpanded = true;
 
 	let stats = {
 		totalTrades: 0,
@@ -38,6 +42,10 @@
 		strategy_id: number | null;
 		notes: string | null;
 		market_type: string;
+		leverage: number | null;
+		avg_entry_price: number | null;
+		current_position_size: number | null;
+		liquidation_price: number | null;
 		created_at: string;
 		updated_at: string;
 	}
@@ -47,14 +55,13 @@
 		if (typeof window === 'undefined') return;
 
 		try {
-			const allTrades = await invoke<TradeWithAsset[]>('get_trades', { limit: null, marketTypeFilter: null });
-			const traditionalTrades = await invoke<TradeWithAsset[]>('get_trades', { limit: null, marketTypeFilter: 'traditional' });
-			const predictionTrades = await invoke<TradeWithAsset[]>('get_trades', { limit: null, marketTypeFilter: 'prediction' });
+			// Single optimized API call that gets trades and aggregated stats
+			const [trades, aggregatedStats] = await invoke<[TradeWithAsset[], [number, number, number, number]]>('get_trades_with_stats', { marketTypeFilter: null });
 
-			stats.totalTrades = allTrades.length;
-			stats.traditionMarkets = traditionalTrades.length;
-			stats.predictionMarkets = predictionTrades.length;
-			stats.openTrades = allTrades.filter((trade: TradeWithAsset) => !trade.closed_at).length;
+			stats.totalTrades = aggregatedStats[0];
+			stats.openTrades = aggregatedStats[1];
+			stats.traditionMarkets = aggregatedStats[2];
+			stats.predictionMarkets = aggregatedStats[3];
 		} catch (error) {
 			console.error('Failed to load stats:', error);
 		}
@@ -65,10 +72,18 @@
 		refreshKey++; // Trigger table refresh
 	}
 
+	function handleImportComplete() {
+		loadStats();
+		refreshKey++; // Trigger table refresh
+	}
+
 	function handleKeydown(event: KeyboardEvent) {
 		if (event.metaKey && event.key === 'n') {
 			event.preventDefault();
 			showQuickAdd = true;
+		} else if (event.metaKey && event.key === 'a') {
+			event.preventDefault();
+			analyticsExpanded = !analyticsExpanded;
 		}
 	}
 </script>
@@ -78,11 +93,15 @@
 <div class="min-h-screen w-full px-6 py-8">
 	<!-- Header -->
 	<div class="flex justify-between items-center mb-8">
-		<h1 class="text-3xl font-bold text-blue-400">Basic Trading Journal</h1>
+		<h1 class="text-3xl font-bold text-bloomberg-orange">TRADING TERMINAL</h1>
 		<div class="flex items-center gap-4">
+			<SettingsDropdown
+				{marketTypeFilter}
+				on:importComplete={handleImportComplete}
+			/>
 			<button
 				on:click={() => showQuickAdd = true}
-				class="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded font-medium transition-colors flex items-center gap-2"
+				class="bg-bloomberg-blue hover:bg-bloomberg-orange px-4 py-2 terminal-border font-terminal transition-colors flex items-center gap-2"
 			>
 				<span>+</span>
 				Quick Add
@@ -92,79 +111,98 @@
 
 	<!-- Stats Cards -->
 	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-		<div class="bg-gray-800 p-6 rounded-lg">
+		<div class="terminal-panel p-6">
 			<div class="flex items-center justify-between">
 				<div>
-					<p class="text-sm font-medium text-gray-400">Total Trades</p>
-					<p class="text-2xl font-bold text-white">{stats.totalTrades}</p>
+					<p class="text-sm font-terminal text-bloomberg-gray">TOTAL TRADES</p>
+					<p class="text-2xl font-bold text-bloomberg-white">{stats.totalTrades}</p>
 				</div>
-				<div class="text-2xl">📊</div>
+				<div class="text-2xl text-bloomberg-amber">[###]</div>
 			</div>
 		</div>
 
-		<div class="bg-gray-800 p-6 rounded-lg">
+		<div class="terminal-panel p-6">
 			<div class="flex items-center justify-between">
 				<div>
-					<p class="text-sm font-medium text-gray-400">Open Positions</p>
-					<p class="text-2xl font-bold text-yellow-400">{stats.openTrades}</p>
+					<p class="text-sm font-terminal text-bloomberg-gray">OPEN POSITIONS</p>
+					<p class="text-2xl font-bold text-bloomberg-amber">{stats.openTrades}</p>
 				</div>
-				<div class="text-2xl">🔄</div>
+				<div class="text-2xl text-bloomberg-amber">[ O ]</div>
 			</div>
 		</div>
 
-		<div class="bg-gray-800 p-6 rounded-lg">
+		<div class="terminal-panel p-6">
 			<div class="flex items-center justify-between">
 				<div>
-					<p class="text-sm font-medium text-gray-400">Traditional</p>
-					<p class="text-2xl font-bold text-blue-400">{stats.traditionMarkets}</p>
+					<p class="text-sm font-terminal text-bloomberg-gray">TRADITIONAL</p>
+					<p class="text-2xl font-bold text-bloomberg-blue">{stats.traditionMarkets}</p>
 				</div>
-				<div class="text-2xl">📈</div>
+				<div class="text-2xl text-bloomberg-green">[/\]</div>
 			</div>
 		</div>
 
-		<div class="bg-gray-800 p-6 rounded-lg">
+		<div class="terminal-panel p-6">
 			<div class="flex items-center justify-between">
 				<div>
-					<p class="text-sm font-medium text-gray-400">Prediction</p>
-					<p class="text-2xl font-bold text-purple-400">{stats.predictionMarkets}</p>
+					<p class="text-sm font-terminal text-bloomberg-gray">PREDICTION</p>
+					<p class="text-2xl font-bold text-bloomberg-orange">{stats.predictionMarkets}</p>
 				</div>
-				<div class="text-2xl">🔮</div>
+				<div class="text-2xl text-bloomberg-orange">[?]</div>
 			</div>
 		</div>
 	</div>
 
-	<!-- Filter Tabs -->
-	<div class="flex gap-1 mb-6 bg-gray-800 p-1 rounded-lg w-fit">
+	<!-- XP Display -->
+	<XPDisplay />
+
+	<!-- Analytics Section -->
+	<UnifiedAnalytics
+		{marketTypeFilter}
+		bind:isExpanded={analyticsExpanded}
+	/>
+
+	<!-- Trades Section -->
+	<div class="terminal-panel p-6">
+		<div class="flex justify-between items-center mb-6">
+			<div>
+				<h2 class="text-2xl font-bold text-bloomberg-white font-terminal">RECENT TRADES</h2>
+				<p class="text-bloomberg-gray text-sm font-terminal">Latest trading activity and open positions</p>
+			</div>
+		</div>
+
+		<!-- Filter Tabs -->
+		<div class="flex gap-1 mb-6 bg-terminal-dark p-1 terminal-border w-fit">
 		<button
-			class="px-4 py-2 rounded font-medium text-sm transition-colors {marketTypeFilter === 'all'
-				? 'bg-blue-600 text-white'
-				: 'text-gray-300 hover:text-white'}"
+			class="px-4 py-2 terminal-border font-terminal text-sm transition-colors {marketTypeFilter === 'all'
+				? 'bg-bloomberg-blue text-terminal-black'
+				: 'text-bloomberg-gray hover:text-bloomberg-white'}"
 			on:click={() => marketTypeFilter = 'all'}
 		>
 			All Markets
 		</button>
 		<button
-			class="px-4 py-2 rounded font-medium text-sm transition-colors {marketTypeFilter === 'traditional'
-				? 'bg-blue-600 text-white'
-				: 'text-gray-300 hover:text-white'}"
+			class="px-4 py-2 terminal-border font-terminal text-sm transition-colors {marketTypeFilter === 'traditional'
+				? 'bg-bloomberg-blue text-terminal-black'
+				: 'text-bloomberg-gray hover:text-bloomberg-white'}"
 			on:click={() => marketTypeFilter = 'traditional'}
 		>
-			📈 Traditional
+			[/\] Traditional
 		</button>
 		<button
-			class="px-4 py-2 rounded font-medium text-sm transition-colors {marketTypeFilter === 'prediction'
-				? 'bg-purple-600 text-white'
-				: 'text-gray-300 hover:text-white'}"
+			class="px-4 py-2 terminal-border font-terminal text-sm transition-colors {marketTypeFilter === 'prediction'
+				? 'bg-bloomberg-orange text-terminal-black'
+				: 'text-bloomberg-gray hover:text-bloomberg-white'}"
 			on:click={() => marketTypeFilter = 'prediction'}
 		>
-			🔮 Prediction
+			[?] Prediction
 		</button>
-	</div>
+		</div>
 
-	<!-- Trades Table -->
-	{#key refreshKey}
-		<TradesTable {marketTypeFilter} />
-	{/key}
+		<!-- Trades Table -->
+		{#key refreshKey}
+			<TradesTable {marketTypeFilter} />
+		{/key}
+	</div>
 
 	<!-- Quick Add Modal -->
 	<QuickAddModal
@@ -174,14 +212,16 @@
 
 	<!-- Keyboard shortcut hint -->
 	<div class="mt-8 text-center">
-		<p class="text-sm text-gray-500">
-			Press <kbd class="bg-gray-700 px-2 py-1 rounded text-xs">Cmd+N</kbd> to quickly add a trade
+		<p class="text-sm text-bloomberg-gray font-terminal">
+			Press <kbd class="bg-terminal-dark px-2 py-1 terminal-border text-xs text-bloomberg-amber">CMD+N</kbd> to quickly add a trade •
+			<kbd class="bg-terminal-dark px-2 py-1 terminal-border text-xs text-bloomberg-amber">CMD+A</kbd> to toggle analytics
 		</p>
 	</div>
 
 	<!-- Phase Status -->
-	<div class="mt-8 text-center text-sm text-gray-400 border-t border-gray-700 pt-6">
-		<p class="text-green-400 font-medium">Phase 1: MVP Input & Storage - In Progress 🚧</p>
-		<p>Database ✅ • Quick Add Modal ✅ • Trades Table ✅</p>
+	<div class="mt-8 text-center text-sm text-bloomberg-gray terminal-border border-t pt-6 font-terminal">
+		<p class="text-bloomberg-green font-terminal">Phase 2: Price Engine - Completed [OK]</p>
+		<p class="text-bloomberg-amber font-terminal">Phase 7: Bloomberg Terminal Theme - In Progress [WIP]</p>
+		<p class="font-terminal">Price Providers [OK] • Background Refresh [OK] • Analytics Dashboard [OK] • Terminal Theme [WIP]</p>
 	</div>
 </div>

@@ -15,6 +15,10 @@
 		strategy_id: number | null;
 		notes: string | null;
 		market_type: string;
+		leverage: number | null;
+		avg_entry_price: number | null;
+		current_position_size: number | null;
+		liquidation_price: number | null;
 		created_at: string;
 		updated_at: string;
 	}
@@ -27,10 +31,14 @@
 		loadTrades();
 	});
 
+	// Debounce filter changes to prevent excessive API calls
+	let filterTimeout: NodeJS.Timeout;
 	$: {
-		// Only reload trades when filter changes and we're in the browser
 		if (typeof window !== 'undefined') {
-			loadTrades();
+			clearTimeout(filterTimeout);
+			filterTimeout = setTimeout(() => {
+				loadTrades();
+			}, 150); // 150ms debounce to prevent excessive API calls
 		}
 	}
 
@@ -68,32 +76,32 @@
 		switch (direction) {
 			case 'long':
 			case 'yes':
-				return 'text-green-400';
+				return 'text-bloomberg-green';
 			case 'short':
 			case 'no':
-				return 'text-red-400';
+				return 'text-bloomberg-red';
 			default:
-				return 'text-gray-400';
+				return 'text-bloomberg-gray';
 		}
 	}
 
-	function getDirectionEmoji(direction: string): string {
+	function getDirectionSymbol(direction: string): string {
 		switch (direction) {
 			case 'long':
-				return '📈';
+				return '[+]';
 			case 'short':
-				return '📉';
+				return '[-]';
 			case 'yes':
-				return '✅';
+				return '[Y]';
 			case 'no':
-				return '❌';
+				return '[N]';
 			default:
-				return '➡️';
+				return '[>]';
 		}
 	}
 
 	function getStatusColor(trade: TradeWithAsset): string {
-		return trade.closed_at ? 'text-gray-500' : 'text-yellow-400';
+		return trade.closed_at ? 'text-bloomberg-gray' : 'text-bloomberg-amber';
 	}
 
 	function getStatusText(trade: TradeWithAsset): string {
@@ -101,29 +109,29 @@
 	}
 
 	function getMarketTypeColor(marketType: string): string {
-		return marketType === 'prediction' ? 'text-purple-400' : 'text-blue-400';
+		return marketType === 'prediction' ? 'text-bloomberg-orange' : 'text-bloomberg-blue';
 	}
 
-	function getMarketTypeEmoji(marketType: string): string {
-		return marketType === 'prediction' ? '🔮' : '📊';
+	function getMarketTypeSymbol(marketType: string): string {
+		return marketType === 'prediction' ? '[?]' : '[M]';
 	}
 </script>
 
-<div class="bg-gray-800 rounded-lg">
+<div class="terminal-panel">
 	<!-- Header -->
-	<div class="px-6 py-4 border-b border-gray-700">
+	<div class="px-6 py-4 border-b border-terminal-border">
 		<div class="flex justify-between items-center">
-			<h2 class="text-lg font-semibold text-white">Recent Trades</h2>
+			<h2 class="text-lg font-terminal text-bloomberg-white">RECENT TRADES</h2>
 			<div class="flex items-center gap-2">
-				<span class="text-sm text-gray-400">
-					{trades.length} trade{trades.length !== 1 ? 's' : ''}
+				<span class="text-sm text-bloomberg-gray font-terminal">
+					{trades.length} TRADE{trades.length !== 1 ? 'S' : ''}
 				</span>
 				<button
 					on:click={loadTrades}
-					class="text-blue-400 hover:text-blue-300 text-sm"
+					class="text-bloomberg-blue hover:text-bloomberg-orange text-sm font-terminal"
 					disabled={loading}
 				>
-					{loading ? 'Loading...' : 'Refresh'}
+					{loading ? 'LOADING...' : 'REFRESH'}
 				</button>
 			</div>
 		</div>
@@ -132,80 +140,109 @@
 	<!-- Table -->
 	<div class="overflow-x-auto">
 		{#if loading}
-			<div class="px-6 py-8 text-center text-gray-400">
-				<div class="animate-spin w-6 h-6 border-2 border-blue-500 border-t-transparent rounded-full mx-auto mb-2"></div>
-				Loading trades...
+			<div class="px-6 py-8 text-center text-bloomberg-gray font-terminal">
+				<div class="text-bloomberg-amber mb-2">[LOADING...]</div>
+				LOADING TRADES...
 			</div>
 		{:else if error}
-			<div class="px-6 py-8 text-center text-red-400">
-				<div class="mb-2">❌ Failed to load trades</div>
-				<div class="text-sm text-gray-400">{error}</div>
+			<div class="px-6 py-8 text-center text-bloomberg-red font-terminal">
+				<div class="mb-2">[ERROR] FAILED TO LOAD TRADES</div>
+				<div class="text-sm text-bloomberg-gray">{error}</div>
 				<button
 					on:click={loadTrades}
-					class="mt-3 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded text-sm"
+					class="mt-3 px-4 py-2 bg-bloomberg-red hover:bg-bloomberg-orange text-terminal-black terminal-border text-sm font-terminal"
 				>
-					Retry
+					RETRY
 				</button>
 			</div>
 		{:else if trades.length === 0}
-			<div class="px-6 py-8 text-center text-gray-400">
-				<div class="text-4xl mb-4">📊</div>
-				<div class="text-lg mb-2">No trades yet</div>
-				<div class="text-sm">Click "Quick Add" to log your first trade</div>
+			<div class="px-6 py-8 text-center text-bloomberg-gray font-terminal">
+				<div class="text-4xl mb-4 text-bloomberg-amber">[NO DATA]</div>
+				<div class="text-lg mb-2">NO TRADES YET</div>
+				<div class="text-sm">Click "QUICK ADD" to log your first trade</div>
 			</div>
 		{:else}
-			<table class="w-full">
-				<thead class="bg-gray-750">
-					<tr class="text-left text-xs font-medium text-gray-400 uppercase tracking-wider">
-						<th class="px-6 py-3">Asset</th>
-						<th class="px-6 py-3">Type</th>
-						<th class="px-6 py-3">Direction</th>
-						<th class="px-6 py-3">Status</th>
-						<th class="px-6 py-3">Opened</th>
-						<th class="px-6 py-3">Notes</th>
+			<table class="w-full font-terminal">
+				<thead class="bg-terminal-dark">
+					<tr class="text-left text-xs font-terminal text-bloomberg-gray uppercase tracking-wider border-b border-terminal-border">
+						<th class="px-6 py-3">ASSET</th>
+						<th class="px-6 py-3">TYPE</th>
+						<th class="px-6 py-3">DIRECTION</th>
+						<th class="px-6 py-3">POSITION</th>
+						<th class="px-6 py-3">LEVERAGE</th>
+						<th class="px-6 py-3">STATUS</th>
+						<th class="px-6 py-3">OPENED</th>
+						<th class="px-6 py-3">ACTIONS</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-gray-700">
+				<tbody class="divide-y divide-terminal-border">
 					{#each trades as trade (trade.id)}
-						<tr class="hover:bg-gray-750 transition-colors cursor-pointer">
+						<tr class="hover:bg-terminal-dark transition-colors cursor-pointer">
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center">
-									<div class="text-sm font-medium text-white">
+									<div class="text-sm font-terminal text-bloomberg-white">
 										{trade.symbol}
 									</div>
-									<div class="text-xs text-gray-400 ml-2">
+									<div class="text-xs text-bloomberg-gray ml-2 font-terminal">
 										{trade.asset_type.toUpperCase()}
 									</div>
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center">
-									<span class="text-lg mr-1">{getMarketTypeEmoji(trade.market_type)}</span>
-									<span class="text-sm {getMarketTypeColor(trade.market_type)} capitalize">
+									<span class="text-lg mr-1 text-bloomberg-amber font-terminal">{getMarketTypeSymbol(trade.market_type)}</span>
+									<span class="text-sm {getMarketTypeColor(trade.market_type)} uppercase font-terminal">
 										{trade.market_type}
 									</span>
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center">
-									<span class="text-lg mr-2">{getDirectionEmoji(trade.direction)}</span>
-									<span class="text-sm {getDirectionColor(trade.direction)} font-medium uppercase">
+									<span class="text-lg mr-2 font-terminal">{getDirectionSymbol(trade.direction)}</span>
+									<span class="text-sm {getDirectionColor(trade.direction)} font-terminal uppercase">
 										{trade.direction}
 									</span>
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
-								<span class="px-2 py-1 text-xs font-medium {getStatusColor(trade)} bg-gray-700 rounded-full">
-									{getStatusText(trade)}
+								<div class="text-sm text-bloomberg-white font-terminal">
+									{#if trade.current_position_size && trade.avg_entry_price}
+										<div class="font-terminal">{trade.current_position_size} @ ${trade.avg_entry_price.toFixed(2)}</div>
+										{#if trade.liquidation_price}
+											<div class="text-xs text-bloomberg-red font-terminal">LIQ: ${trade.liquidation_price.toFixed(2)}</div>
+										{/if}
+									{:else}
+										<span class="text-bloomberg-gray font-terminal">---</span>
+									{/if}
+								</div>
+							</td>
+							<td class="px-6 py-4 whitespace-nowrap">
+								<div class="text-sm font-terminal">
+									{#if trade.leverage}
+										<span class="px-2 py-1 bg-bloomberg-orange text-terminal-black terminal-border text-xs font-terminal">
+											{trade.leverage}X
+										</span>
+									{:else}
+										<span class="text-bloomberg-gray font-terminal">SPOT</span>
+									{/if}
+								</div>
+							</td>
+							<td class="px-6 py-4 whitespace-nowrap">
+								<span class="px-2 py-1 text-xs font-terminal {getStatusColor(trade)} bg-terminal-dark terminal-border">
+									{getStatusText(trade).toUpperCase()}
 								</span>
 							</td>
-							<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">
+							<td class="px-6 py-4 whitespace-nowrap text-sm text-bloomberg-gray font-terminal">
 								{formatDate(trade.opened_at)}
 							</td>
-							<td class="px-6 py-4">
-								<div class="text-sm text-gray-300 max-w-xs truncate">
-									{trade.notes || '—'}
-								</div>
+							<td class="px-6 py-4 whitespace-nowrap">
+								<a
+									href="/trade/{trade.id}"
+									class="text-bloomberg-blue hover:text-bloomberg-orange transition-colors font-terminal text-sm"
+									on:click|stopPropagation
+								>
+									VIEW DETAILS >
+								</a>
 							</td>
 						</tr>
 					{/each}
