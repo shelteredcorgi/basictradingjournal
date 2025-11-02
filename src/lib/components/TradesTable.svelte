@@ -51,8 +51,10 @@
 			error = null;
 
 			const filter = marketTypeFilter === 'all' ? null : marketTypeFilter;
+			// Limit to 50 trades for initial load (performance optimization)
+			// Full list can be accessed via detail pages or search
 			trades = await invoke<TradeWithAsset[]>('get_trades', {
-				limit: 100,
+				limit: 50,
 				marketTypeFilter: filter
 			});
 		} catch (err) {

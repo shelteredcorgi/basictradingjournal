@@ -28,6 +28,9 @@ pub struct Trade {
     pub avg_entry_price: Option<f64>,
     pub current_position_size: Option<f64>,
     pub liquidation_price: Option<f64>,
+    pub follow_up_date: Option<String>,
+    pub reminder_enabled: Option<bool>,
+    pub last_reviewed_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -48,6 +51,9 @@ pub struct TradeWithAsset {
     pub avg_entry_price: Option<f64>,
     pub current_position_size: Option<f64>,
     pub liquidation_price: Option<f64>,
+    pub follow_up_date: Option<String>,
+    pub reminder_enabled: Option<bool>,
+    pub last_reviewed_at: Option<String>,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -352,11 +358,27 @@ impl Database {
                 avg_entry_price REAL,
                 current_position_size REAL DEFAULT 0.0,
                 liquidation_price REAL,
+                follow_up_date TEXT,
+                reminder_enabled BOOLEAN DEFAULT 0,
+                last_reviewed_at TEXT,
                 created_at TEXT NOT NULL DEFAULT (datetime('now')),
                 updated_at TEXT NOT NULL DEFAULT (datetime('now')),
                 FOREIGN KEY (asset_id) REFERENCES assets(id)
             )
         "#).execute(&self.pool).await?;
+
+        // Add follow-up columns if they don't exist (migration for existing databases)
+        sqlx::query(r#"
+            ALTER TABLE trades ADD COLUMN follow_up_date TEXT
+        "#).execute(&self.pool).await.ok();
+
+        sqlx::query(r#"
+            ALTER TABLE trades ADD COLUMN reminder_enabled BOOLEAN DEFAULT 0
+        "#).execute(&self.pool).await.ok();
+
+        sqlx::query(r#"
+            ALTER TABLE trades ADD COLUMN last_reviewed_at TEXT
+        "#).execute(&self.pool).await.ok();
 
         // Create trade_legs table
         sqlx::query(r#"
@@ -608,6 +630,35 @@ impl Database {
             )
         "#).execute(&self.pool).await?;
 
+        // Create Hyperliquid wallet tracking tables
+        sqlx::query(r#"
+            CREATE TABLE IF NOT EXISTS hyperliquid_wallets (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                address TEXT NOT NULL UNIQUE,
+                name TEXT,
+                sync_enabled BOOLEAN DEFAULT 1,
+                sync_interval_minutes INTEGER DEFAULT 5,
+                last_sync_at TEXT,
+                created_at TEXT NOT NULL DEFAULT (datetime('now'))
+            )
+        "#).execute(&self.pool).await?;
+
+        sqlx::query(r#"
+            CREATE TABLE IF NOT EXISTS trade_syncs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                wallet_id INTEGER NOT NULL,
+                trade_id INTEGER,
+                hyperliquid_tx_hash TEXT,
+                synced_at TEXT NOT NULL DEFAULT (datetime('now')),
+                FOREIGN KEY (wallet_id) REFERENCES hyperliquid_wallets(id),
+                FOREIGN KEY (trade_id) REFERENCES trades(id)
+            )
+        "#).execute(&self.pool).await?;
+
+        // Index for wallet lookups
+        sqlx::query("CREATE INDEX IF NOT EXISTS idx_trade_syncs_wallet_id ON trade_syncs(wallet_id)").execute(&self.pool).await?;
+        sqlx::query("CREATE INDEX IF NOT EXISTS idx_trade_syncs_trade_id ON trade_syncs(trade_id)").execute(&self.pool).await?;
+
         // Create indexes for performance
         sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_asset_id ON trades(asset_id)").execute(&self.pool).await?;
         sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_opened_at ON trades(opened_at)").execute(&self.pool).await?;
@@ -629,6 +680,13 @@ impl Database {
         sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_composite_filter ON trades(market_type, closed_at, created_at)").execute(&self.pool).await?;
         sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_asset_status ON trades(asset_id, closed_at, direction)").execute(&self.pool).await?;
         sqlx::query("CREATE INDEX IF NOT EXISTS idx_trade_legs_trade_side ON trade_legs(trade_id, side, at)").execute(&self.pool).await?;
+        
+        // Follow-up tracking indexes
+        sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_follow_up ON trades(follow_up_date, reminder_enabled, closed_at)").execute(&self.pool).await?;
+        sqlx::query("CREATE INDEX IF NOT EXISTS idx_trades_last_reviewed ON trades(last_reviewed_at)").execute(&self.pool).await?;
+        
+        // Performance indexes for Hyperliquid syncs
+        sqlx::query("CREATE INDEX IF NOT EXISTS idx_hyperliquid_wallets_sync ON hyperliquid_wallets(sync_enabled, last_sync_at)").execute(&self.pool).await?;
 
         // Insert default mistake categories
         self.insert_default_mistake_categories().await?;
@@ -704,6 +762,7 @@ impl Database {
                 t.id, t.asset_id, a.symbol, a.asset_type, t.opened_at, t.closed_at,
                 t.direction, t.strategy_id, t.notes, t.market_type, t.leverage,
                 t.avg_entry_price, t.current_position_size, t.liquidation_price,
+                t.follow_up_date, t.reminder_enabled, t.last_reviewed_at,
                 t.created_at, t.updated_at
             FROM trades t
             JOIN assets a ON t.asset_id = a.id
@@ -1115,7 +1174,10 @@ impl Database {
         let trade = sqlx::query_as::<_, TradeWithAsset>(r#"
             SELECT
                 t.id, t.asset_id, a.symbol, a.asset_type, t.opened_at, t.closed_at,
-                t.direction, t.strategy_id, t.notes, t.market_type, t.created_at, t.updated_at
+                t.direction, t.strategy_id, t.notes, t.market_type, t.leverage,
+                t.avg_entry_price, t.current_position_size, t.liquidation_price,
+                t.follow_up_date, t.reminder_enabled, t.last_reviewed_at,
+                t.created_at, t.updated_at
             FROM trades t
             JOIN assets a ON t.asset_id = a.id
             WHERE t.id = ?
@@ -1825,6 +1887,7 @@ impl Database {
                 t.id, t.asset_id, a.symbol, a.asset_type, t.opened_at, t.closed_at,
                 t.direction, t.strategy_id, t.notes, t.market_type, t.leverage,
                 t.avg_entry_price, t.current_position_size, t.liquidation_price,
+                t.follow_up_date, t.reminder_enabled, t.last_reviewed_at,
                 t.created_at, t.updated_at,
                 COUNT(*) OVER() as total_trades,
                 COUNT(CASE WHEN t.closed_at IS NULL THEN 1 END) OVER() as open_trades,
@@ -1870,6 +1933,9 @@ impl Database {
                 avg_entry_price: row.get("avg_entry_price"),
                 current_position_size: row.get("current_position_size"),
                 liquidation_price: row.get("liquidation_price"),
+                follow_up_date: row.get("follow_up_date"),
+                reminder_enabled: row.get("reminder_enabled"),
+                last_reviewed_at: row.get("last_reviewed_at"),
                 created_at: row.get("created_at"),
                 updated_at: row.get("updated_at"),
             };
@@ -1929,6 +1995,189 @@ impl Database {
         }
 
         Ok(result)
+    }
+
+    // Follow-up tracking methods
+    pub async fn update_trade_follow_up(
+        &self,
+        trade_id: i64,
+        follow_up_date: Option<&str>,
+        reminder_enabled: Option<bool>,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        sqlx::query(r#"
+            UPDATE trades SET
+                follow_up_date = ?,
+                reminder_enabled = COALESCE(?, reminder_enabled),
+                updated_at = datetime('now')
+            WHERE id = ?
+        "#)
+        .bind(follow_up_date)
+        .bind(reminder_enabled)
+        .bind(trade_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn mark_trade_reviewed(&self, trade_id: i64) -> Result<(), Box<dyn std::error::Error>> {
+        sqlx::query(r#"
+            UPDATE trades SET
+                last_reviewed_at = datetime('now'),
+                updated_at = datetime('now')
+            WHERE id = ?
+        "#)
+        .bind(trade_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn get_trades_needing_follow_up(&self) -> Result<Vec<TradeWithAsset>, Box<dyn std::error::Error>> {
+        let trades = sqlx::query_as::<_, TradeWithAsset>(r#"
+            SELECT
+                t.id, t.asset_id, a.symbol, a.asset_type, t.opened_at, t.closed_at,
+                t.direction, t.strategy_id, t.notes, t.market_type, t.leverage,
+                t.avg_entry_price, t.current_position_size, t.liquidation_price,
+                t.follow_up_date, t.reminder_enabled, t.last_reviewed_at,
+                t.created_at, t.updated_at
+            FROM trades t
+            JOIN assets a ON t.asset_id = a.id
+            WHERE t.closed_at IS NULL
+            AND t.reminder_enabled = 1
+            AND (t.follow_up_date IS NULL OR t.follow_up_date <= date('now'))
+            ORDER BY t.follow_up_date ASC, t.opened_at ASC
+        "#)
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(trades)
+    }
+
+    // Hyperliquid wallet management
+    pub async fn create_hyperliquid_wallet(
+        &self,
+        address: &str,
+        name: Option<&str>,
+    ) -> Result<i64, Box<dyn std::error::Error>> {
+        let result = sqlx::query(r#"
+            INSERT INTO hyperliquid_wallets (address, name)
+            VALUES (?, ?)
+            RETURNING id
+        "#)
+        .bind(address)
+        .bind(name)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(result.get("id"))
+    }
+
+    pub async fn get_hyperliquid_wallets(&self) -> Result<Vec<(i64, String, Option<String>, bool, i64, Option<String>)>, Box<dyn std::error::Error>> {
+        let wallets = sqlx::query_as::<_, (i64, String, Option<String>, bool, i64, Option<String>)>(r#"
+            SELECT id, address, name, sync_enabled, sync_interval_minutes, last_sync_at
+            FROM hyperliquid_wallets
+            ORDER BY created_at DESC
+        "#)
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(wallets)
+    }
+
+    pub async fn update_hyperliquid_wallet(
+        &self,
+        wallet_id: i64,
+        name: Option<&str>,
+        sync_enabled: Option<bool>,
+        sync_interval_minutes: Option<i64>,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        // Get current wallet to update only what's provided
+        let current: Option<(Option<String>, bool, i64)> = sqlx::query_as(r#"
+            SELECT name, sync_enabled, sync_interval_minutes FROM hyperliquid_wallets WHERE id = ?
+        "#)
+        .bind(wallet_id)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        if current.is_none() {
+            return Err("Wallet not found".into());
+        }
+
+        let (current_name, current_enabled, current_interval) = current.unwrap();
+        
+        let final_name = name.map(|s| s.to_string()).or(current_name);
+        let final_enabled = sync_enabled.unwrap_or(current_enabled);
+        let final_interval = sync_interval_minutes.unwrap_or(current_interval);
+
+        sqlx::query(r#"
+            UPDATE hyperliquid_wallets SET
+                name = ?,
+                sync_enabled = ?,
+                sync_interval_minutes = ?
+            WHERE id = ?
+        "#)
+        .bind(final_name)
+        .bind(final_enabled)
+        .bind(final_interval)
+        .bind(wallet_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn update_wallet_last_sync(&self, wallet_id: i64) -> Result<(), Box<dyn std::error::Error>> {
+        sqlx::query(r#"
+            UPDATE hyperliquid_wallets SET last_sync_at = datetime('now')
+            WHERE id = ?
+        "#)
+        .bind(wallet_id)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
+    }
+
+    pub async fn delete_hyperliquid_wallet(&self, wallet_id: i64) -> Result<(), Box<dyn std::error::Error>> {
+        sqlx::query("DELETE FROM hyperliquid_wallets WHERE id = ?")
+            .bind(wallet_id)
+            .execute(&self.pool)
+            .await?;
+
+        Ok(())
+    }
+
+    pub async fn create_trade_sync(
+        &self,
+        wallet_id: i64,
+        trade_id: Option<i64>,
+        tx_hash: Option<&str>,
+    ) -> Result<i64, Box<dyn std::error::Error>> {
+        let result = sqlx::query(r#"
+            INSERT INTO trade_syncs (wallet_id, trade_id, hyperliquid_tx_hash)
+            VALUES (?, ?, ?)
+            RETURNING id
+        "#)
+        .bind(wallet_id)
+        .bind(trade_id)
+        .bind(tx_hash)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(result.get("id"))
+    }
+
+    pub async fn get_wallet_address(&self, wallet_id: i64) -> Result<String, Box<dyn std::error::Error>> {
+        let result = sqlx::query(r#"
+            SELECT address FROM hyperliquid_wallets WHERE id = ?
+        "#)
+        .bind(wallet_id)
+        .fetch_one(&self.pool)
+        .await?;
+
+        Ok(result.get("address"))
     }
 }
 

@@ -5,6 +5,7 @@
 	import MistakeManager from '$lib/components/MistakeManager.svelte';
 	import CSVImporter from '$lib/components/CSVImporter.svelte';
 	import FeeTemplateManager from '$lib/components/FeeTemplateManager.svelte';
+	import HyperliquidWallet from '$lib/components/HyperliquidWallet.svelte';
 
 	const dispatch = createEventDispatcher();
 
@@ -18,6 +19,7 @@
 	let showMistakeManager = false;
 	let showCSVImporter = false;
 	let showFeeTemplateManager = false;
+	let showHyperliquidWallet = false;
 
 	function toggleDropdown() {
 		isOpen = !isOpen;
@@ -89,6 +91,11 @@
 
 	function openFeeTemplateManager() {
 		showFeeTemplateManager = true;
+		closeDropdown();
+	}
+
+	function openHyperliquidWallet() {
+		showHyperliquidWallet = true;
 		closeDropdown();
 	}
 
@@ -180,6 +187,18 @@
 					</div>
 				</button>
 
+				<button
+					on:click={openHyperliquidWallet}
+					class="w-full text-left px-4 py-2 text-sm text-white hover:bg-gray-700 flex items-center gap-3"
+					role="menuitem"
+				>
+					<span class="text-cyan-400">🔗</span>
+					<div>
+						<div class="font-medium">Hyperliquid Wallets</div>
+						<div class="text-xs text-gray-400">Track on-chain positions</div>
+					</div>
+				</button>
+
 				<!-- Divider -->
 				<div class="border-t border-gray-700 my-2"></div>
 
@@ -224,3 +243,4 @@
 	on:importComplete={handleImportComplete}
 />
 <FeeTemplateManager bind:isOpen={showFeeTemplateManager} />
+<HyperliquidWallet bind:isOpen={showHyperliquidWallet} />

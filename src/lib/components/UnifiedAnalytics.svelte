@@ -1,36 +1,53 @@
 <script lang="ts">
 	import { invoke } from '@tauri-apps/api/tauri';
 	import { onMount, onDestroy } from 'svelte';
-	import {
-		Chart,
-		LineController,
-		BarController,
-		CategoryScale,
-		LinearScale,
-		PointElement,
-		LineElement,
-		BarElement,
-		Title,
-		Tooltip,
-		Legend,
-		Filler
-	} from 'chart.js';
 	import { MetricsCalculator, type TradeWithLegs, type TradeMetrics, type PredictionMetrics, type WinLossBreakdown } from '$lib/utils/metrics';
 
-	// Only register the chart components we actually use
-	Chart.register(
-		LineController,
-		BarController,
-		CategoryScale,
-		LinearScale,
-		PointElement,
-		LineElement,
-		BarElement,
-		Title,
-		Tooltip,
-		Legend,
-		Filler
-	);
+	// Lazy load Chart.js only when expanded and charts are needed
+	let ChartLib: any = null;
+	let chartsLoaded = false;
+
+	async function loadCharts() {
+		if (chartsLoaded || ChartLib) return;
+		
+		try {
+			const chartModule = await import('chart.js');
+			ChartLib = chartModule.Chart;
+			
+			const {
+				LineController,
+				BarController,
+				CategoryScale,
+				LinearScale,
+				PointElement,
+				LineElement,
+				BarElement,
+				Title,
+				Tooltip,
+				Legend,
+				Filler
+			} = chartModule;
+
+			// Only register the chart components we actually use
+			ChartLib.register(
+				LineController,
+				BarController,
+				CategoryScale,
+				LinearScale,
+				PointElement,
+				LineElement,
+				BarElement,
+				Title,
+				Tooltip,
+				Legend,
+				Filler
+			);
+			
+			chartsLoaded = true;
+		} catch (error) {
+			console.error('Failed to load Chart.js:', error);
+		}
+	}
 
 	export let marketTypeFilter: 'all' | 'traditional' | 'prediction' = 'all';
 	export let isExpanded = true;
@@ -44,24 +61,32 @@
 	// Chart variables
 	let equityChartCanvas: HTMLCanvasElement;
 	let rDistributionCanvas: HTMLCanvasElement;
-	let equityChart: Chart | null = null;
-	let rDistributionChart: Chart | null = null;
+	let equityChart: any | null = null;
+	let rDistributionChart: any | null = null;
 	let lastDataHash = '';
 
 	onMount(async () => {
 		if (isExpanded) {
+			await loadCharts(); // Load charts first
 			await loadAnalyticsData();
 		}
 	});
 
 	$: {
 		if (isExpanded && typeof window !== 'undefined') {
-			loadAnalyticsData();
+			loadCharts().then(() => {
+				loadAnalyticsData();
+			});
 		}
 	}
 
 	async function loadAnalyticsData() {
 		if (typeof window === 'undefined' || !isExpanded) return;
+		
+		// Ensure charts are loaded before processing data
+		if (!chartsLoaded) {
+			await loadCharts();
+		}
 
 		loading = true;
 		try {
@@ -113,7 +138,7 @@
 	}
 
 	function updateEquityChart() {
-		if (!equityChartCanvas) return;
+		if (!equityChartCanvas || !ChartLib) return;
 
 		const equityCurve = MetricsCalculator.generateEquityCurve(tradesWithLegs);
 
@@ -124,7 +149,7 @@
 		const ctx = equityChartCanvas.getContext('2d');
 		if (!ctx) return;
 
-		equityChart = new Chart(ctx, {
+		equityChart = new ChartLib(ctx, {
 			type: 'line',
 			data: {
 				labels: equityCurve.map(point => point.date),
@@ -170,7 +195,7 @@
 	}
 
 	function updateRDistributionChart() {
-		if (!rDistributionCanvas) return;
+		if (!rDistributionCanvas || !ChartLib) return;
 
 		const rDistribution = MetricsCalculator.generateRDistribution(tradesWithLegs);
 
@@ -181,7 +206,7 @@
 		const ctx = rDistributionCanvas.getContext('2d');
 		if (!ctx) return;
 
-		rDistributionChart = new Chart(ctx, {
+		rDistributionChart = new ChartLib(ctx, {
 			type: 'bar',
 			data: {
 				labels: rDistribution.map(d => d.range),

@@ -1,10 +1,19 @@
 <script lang="ts">
 	import { createEventDispatcher } from 'svelte';
 	import { invoke } from '@tauri-apps/api/tauri';
+	import { parseTradeInput, type ParsedTrade } from '$lib/utils/nlpParser';
+	import { analyzeChartImage, type ChartAnalysisResult } from '$lib/utils/imageAnalysis';
 
 	const dispatch = createEventDispatcher();
 
 	export let isOpen = false;
+
+	// Input mode: 'form' or 'text'
+	let inputMode: 'form' | 'text' = 'form';
+	let textInput = '';
+	let parsedPreview: ParsedTrade | null = null;
+	let parseErrors: string[] = [];
+	let isParsing = false;
 
 	let symbol = '';
 	let venue = 'NYSE';
@@ -32,6 +41,8 @@
 	let uploadedImage: File | null = null;
 	let imagePreview: string | null = null;
 	let isDragOver = false;
+	let imageAnalysisResult: ChartAnalysisResult | null = null;
+	let isAnalyzingImage = false;
 
 
 	const venuesByAssetType = {
@@ -137,7 +148,7 @@
 	}
 
 	// Image handling functions
-	function handleImageUpload(file: File) {
+	async function handleImageUpload(file: File) {
 		if (!file || !file.type.startsWith('image/')) {
 			alert('Please select a valid image file (PNG, JPG, GIF, etc.)');
 			return;
@@ -157,6 +168,26 @@
 			imagePreview = e.target?.result as string;
 		};
 		reader.readAsDataURL(file);
+
+		// Analyze image for green arrow and entry price
+		isAnalyzingImage = true;
+		imageAnalysisResult = null;
+
+		try {
+			const result = await analyzeChartImage(file);
+			imageAnalysisResult = result;
+
+			// If arrow found with good confidence and price extracted, auto-fill
+			if (result.arrow.found && result.arrow.confidence > 0.5 && result.price.found && result.price.price) {
+				if (!entryPrice || parseFloat(entryPrice) === 0) {
+					entryPrice = result.price.price.toFixed(2);
+				}
+			}
+		} catch (error) {
+			console.error('Failed to analyze image:', error);
+		} finally {
+			isAnalyzingImage = false;
+		}
 	}
 
 	function handleFileSelect(event: Event) {
@@ -207,6 +238,8 @@
 	function removeImage() {
 		uploadedImage = null;
 		imagePreview = null;
+		imageAnalysisResult = null;
+		isAnalyzingImage = false;
 	}
 
 	function resetForm() {
@@ -228,6 +261,84 @@
 		imagePreview = null;
 		isDragOver = false;
 		isSubmitting = false;
+		textInput = '';
+		parsedPreview = null;
+		parseErrors = [];
+		inputMode = 'form';
+	}
+
+	// NLP parsing handler with debouncing
+	let parseTimeout: ReturnType<typeof setTimeout> | null = null;
+
+	function handleTextInput() {
+		if (parseTimeout) {
+			clearTimeout(parseTimeout);
+		}
+
+		if (!textInput.trim()) {
+			parsedPreview = null;
+			parseErrors = [];
+			return;
+		}
+
+		isParsing = true;
+		parseTimeout = setTimeout(() => {
+			const result = parseTradeInput(textInput);
+			parsedPreview = result.trade;
+			parseErrors = result.errors;
+			isParsing = false;
+
+			// If parsing succeeded with good confidence, auto-fill form
+			if (result.trade && result.trade.confidence > 0.6) {
+				applyParsedToForm(result.trade);
+			}
+		}, 300); // 300ms debounce
+	}
+
+	function applyParsedToForm(parsed: ParsedTrade) {
+		symbol = parsed.symbol;
+		assetType = parsed.assetType;
+		direction = parsed.direction;
+		venue = parsed.venue;
+		
+		if (parsed.entryPrice) {
+			entryPrice = parsed.entryPrice.toString();
+		}
+		
+		if (parsed.quantity) {
+			quantity = parsed.quantity.toString();
+		}
+		
+		if (parsed.leverage) {
+			leverage = parsed.leverage.toString();
+		}
+		
+		if (parsed.notes) {
+			notes = parsed.notes;
+			
+			// If prediction market, extract question
+			if (assetType === 'prediction' && parsed.notes.length > 10) {
+				question = parsed.notes;
+			}
+		}
+
+		// Auto-check for existing positions
+		if (symbol) {
+			checkForExistingPosition();
+		}
+	}
+
+	function useParsedTrade() {
+		if (parsedPreview) {
+			applyParsedToForm(parsedPreview);
+			inputMode = 'form'; // Switch to form mode to review/edit
+		}
+	}
+
+	function clearTextInput() {
+		textInput = '';
+		parsedPreview = null;
+		parseErrors = [];
 	}
 
 	async function handleSubmit() {
@@ -393,6 +504,117 @@
 				</button>
 			</div>
 
+			<!-- Input Mode Toggle -->
+			<div class="flex gap-2 mb-4 bg-terminal-dark p-1 terminal-border rounded">
+				<button
+					type="button"
+					class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'form'
+						? 'bg-bloomberg-blue text-terminal-black'
+						: 'text-bloomberg-gray hover:text-bloomberg-white'}"
+					on:click={() => inputMode = 'form'}
+				>
+					[FORM] Manual
+				</button>
+				<button
+					type="button"
+					class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'text'
+						? 'bg-bloomberg-orange text-terminal-black'
+						: 'text-bloomberg-gray hover:text-bloomberg-white'}"
+					on:click={() => inputMode = 'text'}
+				>
+					[TEXT] Quick Entry
+				</button>
+			</div>
+
+			{#if inputMode === 'text'}
+				<!-- Text Input Mode -->
+				<div class="space-y-4">
+					<div>
+						<label for="textInput" class="block text-sm font-terminal text-bloomberg-gray mb-2">
+							[TEXT] ENTER TRADE (Natural Language)
+						</label>
+						<textarea
+							id="textInput"
+							bind:value={textInput}
+							on:input={handleTextInput}
+							placeholder="Examples:&#10;Long BTC at 45000, 0.5 size, 10x leverage on Binance&#10;Short TSLA 200 shares @ 250 on NYSE&#10;YES on Polymarket question 'Will X happen?' at 0.65"
+							rows="4"
+							class="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 resize-none font-mono text-sm"
+						></textarea>
+						<p class="text-xs text-gray-400 mt-1">
+							Type your trade in natural language. The system will automatically extract symbol, direction, price, quantity, etc.
+						</p>
+					</div>
+
+					{#if isParsing}
+						<div class="text-sm text-bloomberg-amber font-terminal">
+							[PARSING...]
+						</div>
+					{/if}
+
+					{#if parsedPreview && parsedPreview.confidence > 0.3}
+						<!-- Parse Preview -->
+						<div class="bg-green-900 bg-opacity-30 border border-green-500 rounded-lg p-4">
+							<div class="flex items-center justify-between mb-2">
+								<h3 class="text-sm font-semibold text-green-300">Parsed Trade</h3>
+								<span class="text-xs bg-green-600 text-white px-2 py-1 rounded">
+									{Math.round(parsedPreview.confidence * 100)}% confidence
+								</span>
+							</div>
+							<div class="text-sm text-gray-200 space-y-1">
+								<p><strong>Symbol:</strong> {parsedPreview.symbol}</p>
+								<p><strong>Direction:</strong> {parsedPreview.direction.toUpperCase()}</p>
+								<p><strong>Asset Type:</strong> {parsedPreview.assetType.toUpperCase()}</p>
+								<p><strong>Venue:</strong> {parsedPreview.venue}</p>
+								{#if parsedPreview.entryPrice}
+									<p><strong>Entry Price:</strong> ${parsedPreview.entryPrice}</p>
+								{/if}
+								{#if parsedPreview.quantity}
+									<p><strong>Quantity:</strong> {parsedPreview.quantity}</p>
+								{/if}
+								{#if parsedPreview.leverage}
+									<p><strong>Leverage:</strong> {parsedPreview.leverage}x</p>
+								{/if}
+								{#if parsedPreview.notes}
+									<p><strong>Notes:</strong> {parsedPreview.notes}</p>
+								{/if}
+							</div>
+							<div class="flex gap-2 mt-4">
+								<button
+									type="button"
+									on:click={useParsedTrade}
+									class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded text-sm font-medium transition-colors"
+								>
+									Use This Trade
+								</button>
+								<button
+									type="button"
+									on:click={clearTextInput}
+									class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded text-sm font-medium transition-colors"
+								>
+									Clear
+								</button>
+							</div>
+						</div>
+					{/if}
+
+					{#if parseErrors.length > 0 && !parsedPreview}
+						<!-- Parse Errors -->
+						<div class="bg-red-900 bg-opacity-30 border border-red-500 rounded-lg p-4">
+							<h3 class="text-sm font-semibold text-red-300 mb-2">Could not parse input</h3>
+							<ul class="text-xs text-gray-300 space-y-1">
+								{#each parseErrors as error}
+									<li>• {error}</li>
+								{/each}
+							</ul>
+							<p class="text-xs text-gray-400 mt-2">
+								Try switching to manual form mode or check the examples above.
+							</p>
+						</div>
+					{/if}
+				</div>
+			{:else}
+			<!-- Form Mode -->
 			<form on:submit|preventDefault={handleSubmit} class="space-y-4">
 				<!-- Asset Type Selector -->
 				<div>
@@ -739,7 +961,55 @@
 							>
 								×
 							</button>
+							{#if isAnalyzingImage}
+								<div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+									<div class="text-bloomberg-amber font-terminal text-sm">
+										[ANALYZING CHART...]
+									</div>
+								</div>
+							{/if}
 						</div>
+
+						<!-- Image Analysis Results -->
+						{#if imageAnalysisResult && !isAnalyzingImage}
+							{#if imageAnalysisResult.arrow.found}
+								<div class="mt-2 bg-green-900 bg-opacity-30 border border-green-500 rounded-lg p-3">
+									<div class="flex items-center justify-between mb-1">
+										<span class="text-xs font-semibold text-green-300">✓ Green Arrow Detected</span>
+										<span class="text-xs text-gray-400">
+											{Math.round(imageAnalysisResult.arrow.confidence * 100)}% confidence
+										</span>
+									</div>
+									{#if imageAnalysisResult.price.found && imageAnalysisResult.price.price}
+										<div class="text-xs text-gray-200 mt-1">
+											Detected Entry Price: <strong>${imageAnalysisResult.price.price.toFixed(2)}</strong>
+											<span class="text-gray-400 ml-2">
+												({Math.round(imageAnalysisResult.price.confidence * 100)}% confidence)
+											</span>
+										</div>
+										{#if !entryPrice || parseFloat(entryPrice) === 0}
+											<button
+												type="button"
+												on:click={() => entryPrice = imageAnalysisResult!.price.price!.toFixed(2)}
+												class="mt-2 text-xs px-2 py-1 bg-green-600 hover:bg-green-700 text-white rounded"
+											>
+												Use Detected Price
+											</button>
+										{/if}
+									{:else}
+										<div class="text-xs text-gray-400 mt-1">
+											Could not auto-detect price. Please enter manually.
+										</div>
+									{/if}
+								</div>
+							{:else}
+								<div class="mt-2 bg-yellow-900 bg-opacity-30 border border-yellow-500 rounded-lg p-3">
+									<span class="text-xs text-yellow-300">
+										No green arrow detected. Chart analysis not available.
+									</span>
+								</div>
+							{/if}
+						{/if}
 					{:else}
 						<!-- Upload Area -->
 						<div
@@ -804,6 +1074,7 @@
 					<kbd class="bg-gray-700 px-1 rounded">Cmd+Enter</kbd> to submit
 				</div>
 			</form>
+			{/if}
 		</div>
 	</div>
 {/if}

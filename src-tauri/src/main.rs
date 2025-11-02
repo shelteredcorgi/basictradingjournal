@@ -14,6 +14,7 @@ mod providers;
 use database::{Database, TradeWithAsset, TradeAnalytics, TradeWithLegs, TradeLeg, Strategy, MistakeCategory, TradeWithDetails, Screenshot, UserStats, Achievement, UserAchievement};
 use price_engine::{PriceEngine, ProviderConfig, Price};
 use providers::{YahooFinanceProvider, CryptoProvider, PolymarketProvider, KalshiProvider};
+use providers::hyperliquid::HyperliquidClient;
 
 type DbState = Arc<Mutex<Option<Database>>>;
 type PriceEngineState = Arc<Mutex<Option<PriceEngine>>>;
@@ -718,6 +719,234 @@ async fn start_price_refresher(
     }
 }
 
+// Background Hyperliquid sync task
+async fn start_hyperliquid_sync(db_state: Arc<Mutex<Option<Database>>>) {
+    let mut interval = tokio::time::interval(tokio::time::Duration::from_secs(60)); // Check every minute
+
+    loop {
+        interval.tick().await;
+
+        // Get all wallets that need syncing
+        let wallets_to_sync = {
+            let db_guard = db_state.lock().await;
+            if let Some(database) = db_guard.as_ref() {
+                match database.get_hyperliquid_wallets().await {
+                    Ok(wallets) => wallets
+                        .into_iter()
+                        .filter(|(_, _, _, sync_enabled, sync_interval_minutes, last_sync_at)| {
+                            if !sync_enabled {
+                                return false;
+                            }
+                            
+                            // Check if enough time has passed
+                            if let Some(last_sync) = last_sync_at {
+                                if let Ok(last_sync_time) = chrono::DateTime::parse_from_rfc3339(last_sync) {
+                                    let now = chrono::Utc::now();
+                                    // Convert FixedOffset to Utc for comparison
+                                    let last_sync_utc = last_sync_time.with_timezone(&chrono::Utc);
+                                    let elapsed = (now - last_sync_utc).num_minutes();
+                                    return elapsed >= *sync_interval_minutes as i64;
+                                }
+                            }
+                            
+                            true // Sync if never synced
+                        })
+                        .collect::<Vec<_>>(),
+                    Err(e) => {
+                        eprintln!("Failed to get Hyperliquid wallets: {}", e);
+                        vec![]
+                    }
+                }
+            } else {
+                vec![]
+            }
+        };
+
+        // Sync each wallet (call the sync command)
+        for (wallet_id, _, _, _, _, _) in wallets_to_sync {
+            let db_state_clone = db_state.clone();
+            
+            tauri::async_runtime::spawn(async move {
+                // Use the sync command which handles full sync logic
+                let result = sync_hyperliquid_wallet_internal(&db_state_clone, wallet_id).await;
+                match result {
+                    Ok(msg) => println!("Background sync successful for wallet {}: {}", wallet_id, msg),
+                    Err(e) => eprintln!("Background sync failed for wallet {}: {}", wallet_id, e),
+                }
+            });
+        }
+    }
+}
+
+// Internal sync function (used by both command and background task)
+async fn sync_hyperliquid_wallet_internal(
+    db_state: &Arc<Mutex<Option<Database>>>,
+    wallet_id: i64,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    // Get wallet address
+    let address = database
+        .get_wallet_address(wallet_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    drop(db_guard); // Release lock before async operations
+
+    // Initialize Hyperliquid client
+    let mut client = HyperliquidClient::new();
+
+    // Fetch user state and fills
+    let user_state = client.get_user_state(&address)
+        .await
+        .map_err(|e| format!("Failed to fetch user state: {}", e))?;
+
+    let fills = client.get_user_fills_24h(&address)
+        .await
+        .map_err(|e| format!("Failed to fetch fills: {}", e))?;
+
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    // Process positions and create/update trades
+    let mut synced_count = 0;
+    let mut client_mut = HyperliquidClient::new();
+
+    for asset_position in user_state.asset_positions {
+        let position = asset_position.position;
+        
+        // Skip if position size is 0
+        if position.szi == 0.0 {
+            continue;
+        }
+
+        // Resolve asset name
+        let asset_name = client_mut.resolve_asset_name(&position.coin)
+            .await
+            .map_err(|e| format!("Failed to resolve asset name: {}", e))?;
+
+        // Determine direction
+        let direction = if position.szi > 0.0 { "long" } else { "short" };
+
+        // Create or find existing trade
+        let asset_id = database
+            .create_asset(&asset_name, "HYPERLIQUID", "crypto", None)
+            .await
+            .map_err(|e| e.to_string())?;
+
+        // Check for existing open position
+        let existing_position = database
+            .find_open_position(asset_id, direction)
+            .await
+            .map_err(|e| e.to_string())?;
+
+        if let Some(existing) = existing_position {
+            // Update existing position
+            database
+                .add_to_position(existing.id, position.szi.abs(), position.entry_px)
+                .await
+                .map_err(|e| e.to_string())?;
+        } else {
+            // Create new trade
+            let trade_id = database
+                .create_trade(
+                    asset_id,
+                    &chrono::Utc::now().to_rfc3339(),
+                    direction,
+                    "traditional",
+                    Some("Synced from Hyperliquid wallet"),
+                    None,
+                    Some(position.entry_px),
+                    Some(position.szi.abs()),
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+
+            // Create trade leg
+            database
+                .create_trade_leg(
+                    trade_id,
+                    if direction == "long" { "buy" } else { "sell" },
+                    position.szi.abs(),
+                    position.entry_px,
+                    &chrono::Utc::now().to_rfc3339(),
+                    None,
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+
+            synced_count += 1;
+        }
+    }
+
+    // Process fills (trade history)
+    for fill in fills {
+        // Resolve asset name
+        let asset_name = client_mut.resolve_asset_name(&fill.coin)
+            .await
+            .map_err(|e| format!("Failed to resolve asset name: {}", e))?;
+
+        // Create asset
+        let asset_id = database
+            .create_asset(&asset_name, "HYPERLIQUID", "crypto", None)
+            .await
+            .map_err(|e| e.to_string())?;
+
+        // Convert timestamp
+        let timestamp = chrono::DateTime::<chrono::Utc>::from_timestamp_millis(fill.time)
+            .unwrap_or_else(|| chrono::Utc::now())
+            .to_rfc3339();
+
+        // Determine direction
+        let direction = if fill.side == "B" { "long" } else { "short" };
+
+        // Create trade from fill
+        let trade_id = database
+            .create_trade(
+                asset_id,
+                &timestamp,
+                direction,
+                "traditional",
+                Some(&format!("Synced fill from Hyperliquid: {}", fill.dir)),
+                None,
+                Some(fill.px),
+                Some(fill.sz.abs()),
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+
+        // Create trade leg
+        database
+            .create_trade_leg(
+                trade_id,
+                if fill.side == "B" { "buy" } else { "sell" },
+                fill.sz.abs(),
+                fill.px,
+                &timestamp,
+                None,
+            )
+            .await
+            .map_err(|e| e.to_string())?;
+
+        // Record sync
+        database
+            .create_trade_sync(wallet_id, Some(trade_id), fill.hash.as_deref())
+            .await
+            .map_err(|e| e.to_string())?;
+
+        synced_count += 1;
+    }
+
+    // Update last sync time
+    database
+        .update_wallet_last_sync(wallet_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok(format!("Synced {} trades/positions", synced_count))
+}
+
 #[tauri::command]
 async fn create_asset(
     db_state: State<'_, DbState>,
@@ -843,6 +1072,149 @@ async fn get_trades_with_stats(
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+async fn update_trade_follow_up(
+    db_state: State<'_, DbState>,
+    trade_id: i64,
+    follow_up_date: Option<String>,
+    reminder_enabled: Option<bool>,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .update_trade_follow_up(trade_id, follow_up_date.as_deref(), reminder_enabled)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok("Follow-up updated successfully".to_string())
+}
+
+#[tauri::command]
+async fn mark_trade_reviewed(
+    db_state: State<'_, DbState>,
+    trade_id: i64,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .mark_trade_reviewed(trade_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok("Trade marked as reviewed".to_string())
+}
+
+#[tauri::command]
+async fn get_trades_needing_follow_up(
+    db_state: State<'_, DbState>,
+) -> Result<Vec<TradeWithAsset>, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .get_trades_needing_follow_up()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+// Hyperliquid wallet commands
+#[tauri::command]
+async fn connect_hyperliquid_wallet(
+    db_state: State<'_, DbState>,
+    address: String,
+    name: Option<String>,
+) -> Result<i64, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .create_hyperliquid_wallet(&address, name.as_deref())
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn get_hyperliquid_wallets(
+    db_state: State<'_, DbState>,
+) -> Result<Vec<(i64, String, Option<String>, bool, i64, Option<String>)>, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .get_hyperliquid_wallets()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn update_hyperliquid_wallet(
+    db_state: State<'_, DbState>,
+    wallet_id: i64,
+    name: Option<String>,
+    sync_enabled: Option<bool>,
+    sync_interval_minutes: Option<i64>,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .update_hyperliquid_wallet(wallet_id, name.as_deref(), sync_enabled, sync_interval_minutes)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok("Wallet updated successfully".to_string())
+}
+
+#[tauri::command]
+async fn disconnect_hyperliquid_wallet(
+    db_state: State<'_, DbState>,
+    wallet_id: i64,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .delete_hyperliquid_wallet(wallet_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok("Wallet disconnected successfully".to_string())
+}
+
+#[tauri::command]
+async fn sync_hyperliquid_wallet(
+    db_state: State<'_, DbState>,
+    wallet_id: i64,
+) -> Result<String, String> {
+    let db_state_arc = db_state.inner().clone();
+    sync_hyperliquid_wallet_internal(&db_state_arc, wallet_id).await
+}
+
+#[tauri::command]
+async fn get_hyperliquid_positions(
+    db_state: State<'_, DbState>,
+    wallet_id: i64,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    let address = database
+        .get_wallet_address(wallet_id)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    let mut client = HyperliquidClient::new();
+    let user_state = client.get_user_state(&address)
+        .await
+        .map_err(|e| format!("Failed to fetch positions: {}", e))?;
+
+    // Format positions as JSON
+    serde_json::to_string(&user_state)
+        .map_err(|e| format!("Failed to serialize positions: {}", e))
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Arc::new(Mutex::new(None)) as DbState)
@@ -868,10 +1240,18 @@ fn main() {
             });
 
             // Start background price refresher
+            let db_state_for_price = db_state_clone.clone();
             tauri::async_runtime::spawn(async move {
                 // Wait a bit for initialization to complete
                 tokio::time::sleep(tokio::time::Duration::from_secs(5)).await;
-                start_price_refresher(db_state_clone, price_engine_state_clone).await;
+                start_price_refresher(db_state_for_price, price_engine_state_clone).await;
+            });
+
+            // Start Hyperliquid auto-sync
+            tauri::async_runtime::spawn(async move {
+                // Wait for initialization
+                tokio::time::sleep(tokio::time::Duration::from_secs(10)).await;
+                start_hyperliquid_sync(db_state_clone).await;
             });
 
             Ok(())
@@ -921,7 +1301,18 @@ fn main() {
             calculate_xp_for_trade,
             update_trading_streak,
             // Optimized queries
-            get_trades_with_stats
+            get_trades_with_stats,
+            // Follow-up tracking
+            update_trade_follow_up,
+            mark_trade_reviewed,
+            get_trades_needing_follow_up,
+            // Hyperliquid integration
+            connect_hyperliquid_wallet,
+            get_hyperliquid_wallets,
+            update_hyperliquid_wallet,
+            disconnect_hyperliquid_wallet,
+            sync_hyperliquid_wallet,
+            get_hyperliquid_positions
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
