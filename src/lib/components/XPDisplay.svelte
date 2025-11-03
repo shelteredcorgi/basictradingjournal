@@ -45,13 +45,22 @@
 	let loading = true;
 	let showAchievements = false;
 	let achievementsLoaded = false;
+	let dbInitialized = false;
 
 	onMount(async () => {
-		await loadXPData();
+		// Ensure database is initialized first
+		try {
+			await invoke('init_database');
+			dbInitialized = true;
+			await loadXPData();
+		} catch (error) {
+			console.error('Failed to initialize database:', error);
+			loading = false;
+		}
 	});
 
 	async function loadXPData() {
-		if (typeof window === 'undefined') return;
+		if (typeof window === 'undefined' || !dbInitialized) return;
 
 		try {
 			loading = true;
@@ -97,11 +106,11 @@
 
 	function getRarityColor(rarity: string): string {
 		switch (rarity) {
-			case 'common': return 'text-bloomberg-gray';
-			case 'rare': return 'text-bloomberg-blue';
-			case 'epic': return 'text-bloomberg-amber';
-			case 'legendary': return 'text-bloomberg-orange';
-			default: return 'text-bloomberg-white';
+			case 'common': return 'text-terminal-muted';
+			case 'rare': return 'text-primary';
+			case 'epic': return 'text-warning';
+			case 'legendary': return 'text-primary';
+			default: return 'text-terminal-text';
 		}
 	}
 
@@ -117,17 +126,17 @@
 
 <div class="terminal-panel p-6 mb-6">
 	<div class="flex justify-between items-center mb-4">
-		<h2 class="text-xl font-terminal text-bloomberg-orange">TRADER STATS</h2>
+		<h2 class="text-xl font-terminal text-primary">TRADER STATS</h2>
 		<button
 			on:click={() => showAchievements = !showAchievements}
-			class="text-bloomberg-blue hover:text-bloomberg-orange font-terminal text-sm transition-colors"
+			class="text-primary hover:text-primary font-terminal text-sm transition-colors"
 		>
 			{showAchievements ? '[HIDE]' : '[ACHIEVEMENTS]'}
 		</button>
 	</div>
 
 	{#if loading}
-		<div class="text-center text-bloomberg-gray font-terminal">
+		<div class="text-center text-terminal-muted font-terminal">
 			[LOADING...]
 		</div>
 	{:else if userStats}
@@ -136,19 +145,19 @@
 			<!-- Level and XP -->
 			<div class="terminal-panel p-4">
 				<div class="text-center">
-					<div class="text-3xl font-terminal text-bloomberg-amber mb-2">
+					<div class="text-3xl font-terminal text-warning mb-2">
 						LVL {userStats.level}
 					</div>
-					<div class="text-sm text-bloomberg-gray font-terminal mb-2">
+					<div class="text-sm text-terminal-muted font-terminal mb-2">
 						{formatNumber(userStats.current_xp)} / {formatNumber(userStats.xp_to_next_level)} XP
 					</div>
 					<div class="w-full bg-terminal-dark border border-terminal-border h-4 mb-2">
 						<div
-							class="h-full bg-bloomberg-orange transition-all duration-300"
+							class="h-full bg-primary transition-all duration-300"
 							style="width: {getXPProgress()}%"
 						></div>
 					</div>
-					<div class="text-xs text-bloomberg-gray font-terminal">
+					<div class="text-xs text-terminal-muted font-terminal">
 						TOTAL: {formatNumber(userStats.total_xp)} XP
 					</div>
 				</div>
@@ -157,20 +166,20 @@
 			<!-- Trading Stats -->
 			<div class="terminal-panel p-4">
 				<div class="text-center">
-					<div class="text-lg font-terminal text-bloomberg-white mb-2">
+					<div class="text-lg font-terminal text-terminal-text mb-2">
 						TRADING RECORD
 					</div>
 					<div class="grid grid-cols-2 gap-2 text-sm font-terminal">
-						<div class="text-bloomberg-green">
+						<div class="text-success">
 							W: {userStats.winning_trades}
 						</div>
-						<div class="text-bloomberg-red">
+						<div class="text-danger">
 							L: {userStats.losing_trades}
 						</div>
-						<div class="text-bloomberg-amber col-span-2">
+						<div class="text-warning col-span-2">
 							WIN RATE: {getWinRate().toFixed(1)}%
 						</div>
-						<div class="text-bloomberg-blue col-span-2">
+						<div class="text-primary col-span-2">
 							TOTAL: {userStats.trades_completed}
 						</div>
 					</div>
@@ -180,17 +189,17 @@
 			<!-- Streak Stats -->
 			<div class="terminal-panel p-4">
 				<div class="text-center">
-					<div class="text-lg font-terminal text-bloomberg-white mb-2">
+					<div class="text-lg font-terminal text-terminal-text mb-2">
 						STREAK DATA
 					</div>
 					<div class="text-sm font-terminal space-y-1">
-						<div class="text-bloomberg-amber">
+						<div class="text-warning">
 							CURRENT: {userStats.current_streak}
 						</div>
-						<div class="text-bloomberg-orange">
+						<div class="text-primary">
 							LONGEST: {userStats.longest_streak}
 						</div>
-						<div class="text-bloomberg-gray text-xs mt-2">
+						<div class="text-terminal-muted text-xs mt-2">
 							{userStats.current_streak > 0 ? '[HOT]' : '[COLD]'}
 						</div>
 					</div>
@@ -201,12 +210,12 @@
 		<!-- Achievements Section -->
 		{#if showAchievements}
 			<div class="border-t border-terminal-border pt-4">
-				<h3 class="text-lg font-terminal text-bloomberg-white mb-4">
+				<h3 class="text-lg font-terminal text-terminal-text mb-4">
 					ACHIEVEMENTS UNLOCKED [{achievements.length}]
 				</h3>
 
 				{#if achievements.length === 0}
-					<div class="text-center text-bloomberg-gray font-terminal py-8">
+					<div class="text-center text-terminal-muted font-terminal py-8">
 						[NO ACHIEVEMENTS YET]
 						<div class="text-xs mt-2">Complete trades to unlock achievements</div>
 					</div>
@@ -222,16 +231,16 @@
 										{achievement.rarity.toUpperCase()}
 									</span>
 								</div>
-								<div class="text-sm font-terminal text-bloomberg-white font-bold mb-1">
+								<div class="text-sm font-terminal text-terminal-text font-bold mb-1">
 									{achievement.name.toUpperCase()}
 								</div>
-								<div class="text-xs font-terminal text-bloomberg-gray mb-2">
+								<div class="text-xs font-terminal text-terminal-muted mb-2">
 									{achievement.description}
 								</div>
-								<div class="text-xs font-terminal text-bloomberg-amber">
+								<div class="text-xs font-terminal text-warning">
 									+{achievement.xp_reward} XP
 								</div>
-								<div class="text-xs font-terminal text-bloomberg-gray mt-1">
+								<div class="text-xs font-terminal text-terminal-muted mt-1">
 									{new Date(userAchievement.earned_at).toLocaleDateString()}
 								</div>
 							</div>

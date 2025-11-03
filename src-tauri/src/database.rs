@@ -1,6 +1,5 @@
 use sqlx::{sqlite::SqlitePool, Row};
 use serde::{Deserialize, Serialize};
-use tauri::api::path::home_dir;
 
 #[derive(Debug, Serialize, Deserialize, sqlx::FromRow)]
 pub struct Asset {
@@ -134,6 +133,29 @@ pub struct Settings {
     pub key: String,
     pub value: String,
     pub updated_at: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct UserPreferences {
+    pub onboarding_completed: bool,
+    pub enable_xp_system: bool,
+    pub enable_hyperliquid: bool,
+    pub enable_nlp_quick_add: bool,
+    pub enable_prediction_markets: bool,
+    pub show_analytics_by_default: bool,
+}
+
+impl Default for UserPreferences {
+    fn default() -> Self {
+        Self {
+            onboarding_completed: false,
+            enable_xp_system: true,
+            enable_hyperliquid: true,
+            enable_nlp_quick_add: true,
+            enable_prediction_markets: true,
+            show_analytics_by_default: true,
+        }
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -301,18 +323,28 @@ pub struct Database {
 
 impl Database {
     pub async fn new() -> Result<Self, Box<dyn std::error::Error>> {
-        let home = home_dir().ok_or("Failed to get home directory")?;
+        // Get home directory using dirs crate (more reliable than tauri::api::path)
+        let home = dirs::home_dir()
+            .ok_or("Failed to get home directory")?;
+        
         let journal_dir = home.join("TradingJournal");
 
         // Create directory if it doesn't exist
         if !journal_dir.exists() {
-            std::fs::create_dir_all(&journal_dir)?;
+            std::fs::create_dir_all(&journal_dir)
+                .map_err(|e| format!("Failed to create directory {}: {}", journal_dir.display(), e))?;
         }
 
         let db_path = journal_dir.join("journal.db");
-        let database_url = format!("sqlite:{}", db_path.to_string_lossy());
 
-        let pool = SqlitePool::connect(&database_url).await?;
+        // Use absolute path string for sqlite connection
+        // sqlx 0.7 requires sqlite:/// prefix for absolute paths on Unix/macOS
+        // Add ?mode=rwc to ensure database file is created if it doesn't exist
+        let database_url = format!("sqlite:///{}?mode=rwc", db_path.to_string_lossy());
+
+        let pool = SqlitePool::connect(&database_url)
+            .await
+            .map_err(|e| format!("Failed to connect to database at {}: {} (ensure the directory is writable)", db_path.display(), e))?;
 
         let db = Database { pool };
         db.run_migrations().await?;
@@ -2178,6 +2210,40 @@ impl Database {
         .await?;
 
         Ok(result.get("address"))
+    }
+
+    // User Preferences Management
+    pub async fn get_user_preferences(&self) -> Result<UserPreferences, Box<dyn std::error::Error>> {
+        // Try to get preferences from settings table
+        let result = sqlx::query(r#"
+            SELECT value FROM settings WHERE key = 'user_preferences'
+        "#)
+        .fetch_optional(&self.pool)
+        .await?;
+
+        if let Some(row) = result {
+            let value: String = row.get("value");
+            let prefs: UserPreferences = serde_json::from_str(&value)?;
+            Ok(prefs)
+        } else {
+            // Return default preferences if not found
+            Ok(UserPreferences::default())
+        }
+    }
+
+    pub async fn save_user_preferences(&self, prefs: &UserPreferences) -> Result<(), Box<dyn std::error::Error>> {
+        let value = serde_json::to_string(prefs)?;
+
+        sqlx::query(r#"
+            INSERT INTO settings (key, value, updated_at)
+            VALUES ('user_preferences', ?, datetime('now'))
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')
+        "#)
+        .bind(&value)
+        .execute(&self.pool)
+        .await?;
+
+        Ok(())
     }
 }
 

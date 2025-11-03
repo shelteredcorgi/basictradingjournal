@@ -1,7 +1,13 @@
 {
-  "name": "basic-trading-journal",
-  "private": true,
+  "name": "trading-journal",
   "version": "0.1.0",
+  "description": "Local-first desktop trading journal for tracking trades and analyzing performance",
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/yourusername/trading-journal.git"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite dev",

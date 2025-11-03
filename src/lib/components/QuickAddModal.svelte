@@ -1,12 +1,35 @@
 <script lang="ts">
-	import { createEventDispatcher } from 'svelte';
+	import { createEventDispatcher, onMount } from 'svelte';
 	import { invoke } from '@tauri-apps/api/tauri';
 	import { parseTradeInput, type ParsedTrade } from '$lib/utils/nlpParser';
 	import { analyzeChartImage, type ChartAnalysisResult } from '$lib/utils/imageAnalysis';
 
 	const dispatch = createEventDispatcher();
 
+	onMount(async () => {
+		// Ensure database is initialized when component mounts
+		try {
+			await invoke('init_database');
+			dbInitialized = true;
+		} catch (error) {
+			console.error('Failed to initialize database:', error);
+		}
+	});
+
+	// Also initialize when modal opens (in case it was closed and reopened)
+	$: if (isOpen && !dbInitialized && typeof window !== 'undefined') {
+		(async () => {
+			try {
+				await invoke('init_database');
+				dbInitialized = true;
+			} catch (error) {
+				console.error('Failed to initialize database:', error);
+			}
+		})();
+	}
+
 	export let isOpen = false;
+	export let enableNlp = true;
 
 	// Input mode: 'form' or 'text'
 	let inputMode: 'form' | 'text' = 'form';
@@ -43,6 +66,7 @@
 	let isDragOver = false;
 	let imageAnalysisResult: ChartAnalysisResult | null = null;
 	let isAnalyzingImage = false;
+	let dbInitialized = false;
 
 
 	const venuesByAssetType = {
@@ -346,6 +370,18 @@
 			return;
 		}
 
+		// Ensure database is initialized before submitting
+		if (!dbInitialized) {
+			try {
+				await invoke('init_database');
+				dbInitialized = true;
+			} catch (error) {
+				console.error('Failed to initialize database:', error);
+				alert('Database not initialized. Please try again.');
+				return;
+			}
+		}
+
 		isSubmitting = true;
 
 		try {
@@ -494,43 +530,45 @@
 			tabindex="0"
 		>
 			<div class="flex justify-between items-center mb-6 border-b border-terminal-border pb-4">
-				<h2 id="modal-title" class="text-xl font-terminal text-bloomberg-white">QUICK ADD TRADE</h2>
+				<h2 id="modal-title" class="text-xl font-terminal text-terminal-text">QUICK ADD TRADE</h2>
 				<button
 					on:click={closeModal}
-					class="text-bloomberg-gray hover:text-bloomberg-orange text-2xl leading-none font-terminal"
+					class="text-terminal-muted hover:text-primary text-2xl leading-none font-terminal"
 					aria-label="Close modal"
 				>
 					[X]
 				</button>
 			</div>
 
-			<!-- Input Mode Toggle -->
-			<div class="flex gap-2 mb-4 bg-terminal-dark p-1 terminal-border rounded">
-				<button
-					type="button"
-					class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'form'
-						? 'bg-bloomberg-blue text-terminal-black'
-						: 'text-bloomberg-gray hover:text-bloomberg-white'}"
-					on:click={() => inputMode = 'form'}
-				>
-					[FORM] Manual
-				</button>
-				<button
-					type="button"
-					class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'text'
-						? 'bg-bloomberg-orange text-terminal-black'
-						: 'text-bloomberg-gray hover:text-bloomberg-white'}"
-					on:click={() => inputMode = 'text'}
-				>
-					[TEXT] Quick Entry
-				</button>
-			</div>
+			<!-- Input Mode Toggle (only show if NLP enabled) -->
+			{#if enableNlp}
+				<div class="flex gap-2 mb-4 bg-terminal-dark p-1 terminal-border rounded">
+					<button
+						type="button"
+						class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'form'
+							? 'bg-primary text-terminal-black'
+							: 'text-terminal-muted hover:text-terminal-text'}"
+						on:click={() => inputMode = 'form'}
+					>
+						[FORM] Manual
+					</button>
+					<button
+						type="button"
+						class="flex-1 px-4 py-2 terminal-border text-sm font-terminal transition-colors {inputMode === 'text'
+							? 'bg-primary text-terminal-black'
+							: 'text-terminal-muted hover:text-terminal-text'}"
+						on:click={() => inputMode = 'text'}
+					>
+						[TEXT] Quick Entry
+					</button>
+				</div>
+			{/if}
 
 			{#if inputMode === 'text'}
 				<!-- Text Input Mode -->
 				<div class="space-y-4">
 					<div>
-						<label for="textInput" class="block text-sm font-terminal text-bloomberg-gray mb-2">
+						<label for="textInput" class="block text-sm font-terminal text-terminal-muted mb-2">
 							[TEXT] ENTER TRADE (Natural Language)
 						</label>
 						<textarea
@@ -547,7 +585,7 @@
 					</div>
 
 					{#if isParsing}
-						<div class="text-sm text-bloomberg-amber font-terminal">
+						<div class="text-sm text-warning font-terminal">
 							[PARSING...]
 						</div>
 					{/if}
@@ -618,15 +656,15 @@
 			<form on:submit|preventDefault={handleSubmit} class="space-y-4">
 				<!-- Asset Type Selector -->
 				<div>
-					<label class="block text-sm font-terminal text-bloomberg-gray mb-2">
+					<label class="block text-sm font-terminal text-terminal-muted mb-2">
 						ASSET TYPE
 					</label>
 					<div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
 						<button
 							type="button"
 							class="px-4 py-2 terminal-border text-sm font-terminal transition-colors {assetType === 'stock'
-								? 'bg-bloomberg-blue text-terminal-black'
-								: 'bg-terminal-dark text-bloomberg-gray hover:bg-terminal-panel'}"
+								? 'bg-primary text-terminal-black'
+								: 'bg-terminal-dark text-terminal-muted hover:bg-terminal-panel'}"
 							on:click={() => assetType = 'stock'}
 						>
 							[STK] STOCK
@@ -634,8 +672,8 @@
 						<button
 							type="button"
 							class="px-4 py-2 terminal-border text-sm font-terminal transition-colors {assetType === 'crypto'
-								? 'bg-bloomberg-orange text-terminal-black'
-								: 'bg-terminal-dark text-bloomberg-gray hover:bg-terminal-panel'}"
+								? 'bg-primary text-terminal-black'
+								: 'bg-terminal-dark text-terminal-muted hover:bg-terminal-panel'}"
 							on:click={() => assetType = 'crypto'}
 						>
 							[BTC] CRYPTO
@@ -643,8 +681,8 @@
 						<button
 							type="button"
 							class="px-4 py-2 terminal-border text-sm font-terminal transition-colors {assetType === 'prediction'
-								? 'bg-bloomberg-amber text-terminal-black'
-								: 'bg-terminal-dark text-bloomberg-gray hover:bg-terminal-panel'}"
+								? 'bg-warning text-terminal-black'
+								: 'bg-terminal-dark text-terminal-muted hover:bg-terminal-panel'}"
 							on:click={() => assetType = 'prediction'}
 						>
 							[?] PREDICTION
@@ -652,8 +690,8 @@
 						<button
 							type="button"
 							class="px-4 py-2 terminal-border text-sm font-terminal transition-colors {assetType === 'defi'
-								? 'bg-bloomberg-green text-terminal-black'
-								: 'bg-terminal-dark text-bloomberg-gray hover:bg-terminal-panel'}"
+								? 'bg-success text-terminal-black'
+								: 'bg-terminal-dark text-terminal-muted hover:bg-terminal-panel'}"
 							on:click={() => assetType = 'defi'}
 						>
 							[DFI] DEFI
@@ -963,7 +1001,7 @@
 							</button>
 							{#if isAnalyzingImage}
 								<div class="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-									<div class="text-bloomberg-amber font-terminal text-sm">
+									<div class="text-warning font-terminal text-sm">
 										[ANALYZING CHART...]
 									</div>
 								</div>
@@ -1051,14 +1089,14 @@
 					<button
 						type="button"
 						on:click={closeModal}
-						class="flex-1 px-4 py-2 bg-terminal-dark hover:bg-terminal-panel text-bloomberg-white terminal-border font-terminal transition-colors"
+						class="flex-1 px-4 py-2 bg-terminal-dark hover:bg-terminal-panel text-terminal-text terminal-border font-terminal transition-colors"
 						disabled={isSubmitting}
 					>
 						Cancel
 					</button>
 					<button
 						type="submit"
-						class="flex-1 px-4 py-2 bg-bloomberg-blue hover:bg-bloomberg-orange disabled:bg-terminal-dark disabled:opacity-50 text-terminal-black terminal-border font-terminal transition-colors"
+						class="flex-1 px-4 py-2 bg-primary hover:bg-primary disabled:bg-terminal-dark disabled:opacity-50 text-terminal-black terminal-border font-terminal transition-colors"
 						disabled={isSubmitting || !symbol.trim() || !entryPrice || !quantity}
 					>
 						{#if isSubmitting}

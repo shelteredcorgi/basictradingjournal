@@ -1,87 +1,212 @@
     Blocking waiting for file lock on build directory
-  27.314701916s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052644.371131457s > 1762051586.792096062s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14"
-  27.320288041s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052644.371131457s > 1762051563.322626154s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14"
-  27.324170625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052654.380277946s > 1762051575.324385531s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0"
-  27.325358375s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052654.380277946s > 1762051591.839040206s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0"
-  27.325996583s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052646.149493286s > 1762051583.607873083s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2"
-  27.342647625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762052658.427095609s > 1762051591.153839193s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10"
-  27.343391916s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: fingerprint dirty for basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri)/Check { test: false }/TargetInner { name: "basic-trading-journal", doc: true, ..: with_path("/Users/corgi/dev/basictradingjournal/src-tauri/src/main.rs", Edition2021) }
-  27.344112083s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "tauri" })
-  27.392761041s  INFO prepare_target{force=false package_id=sqlx v0.7.4 target="sqlx"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-0.7.4/src/lib.rs", Edition2021) }
-  27.392917166s  INFO prepare_target{force=false package_id=sqlx v0.7.4 target="sqlx"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_macros" })
-  27.396401958s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-core v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-core-0.7.4/src/lib.rs", Edition2021) }
-  27.396406750s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rustls" })
-  27.407882250s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rustls", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/src/lib.rs", Edition2021) }
-  27.407887916s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sct" })
-  27.409111125s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/Check { test: false }/TargetInner { ..: lib_target("ring", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/lib.rs", Edition2021) }
-  27.409116666s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052644, nanos: 371131457 }, max_mtime: FileTime { seconds: 1762051586, nanos: 792096062 } })
-  27.413429416s  INFO prepare_target{force=false package_id=ring v0.17.14 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/build.rs", Edition2021) }
-  27.413434083s  INFO prepare_target{force=false package_id=ring v0.17.14 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
-  27.414187541s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/build.rs", Edition2021) }
-  27.414191500s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: UnitDependencyInfoChanged { old_name: "build_script_build", old_fingerprint: 12010441589832861424, new_name: "build_script_build", new_fingerprint: 17346670298670694180 }
-  27.415134916s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls-webpki v0.101.7/Check { test: false }/TargetInner { ..: lib_target("webpki", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.101.7/src/lib.rs", Edition2021) }
-  27.415139291s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
-  27.415870166s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint: fingerprint dirty for sct v0.7.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sct", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sct-0.7.1/src/lib.rs", Edition2021) }
-  27.415874375s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
-  27.418029416s  INFO prepare_target{force=false package_id=sqlx-macros v0.7.4 target="sqlx_macros"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-macros v0.7.4/Build/TargetInner { name_inferred: true, for_host: true, proc_macro: true, ..: lib_target("sqlx_macros", ["proc-macro"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-macros-0.7.4/src/lib.rs", Edition2021) }
-  27.418033708s  INFO prepare_target{force=false package_id=sqlx-macros v0.7.4 target="sqlx_macros"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
-  27.418819500s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-core v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-core-0.7.4/src/lib.rs", Edition2021) }
-  27.418823458s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rustls" })
-  27.422692958s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/Build/TargetInner { name_inferred: true, ..: lib_target("rustls", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/src/lib.rs", Edition2021) }
-  27.422697291s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sct" })
-  27.423266000s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/Build/TargetInner { ..: lib_target("ring", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/lib.rs", Edition2021) }
-  27.423269750s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052644, nanos: 371131457 }, max_mtime: FileTime { seconds: 1762051563, nanos: 322626154 } })
-  27.424743541s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls-webpki v0.101.7/Build/TargetInner { ..: lib_target("webpki", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.101.7/src/lib.rs", Edition2021) }
-  27.424747666s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
-  27.425178000s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint: fingerprint dirty for sct v0.7.1/Build/TargetInner { name_inferred: true, ..: lib_target("sct", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sct-0.7.1/src/lib.rs", Edition2021) }
-  27.425181500s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
-  27.429009625s  INFO prepare_target{force=false package_id=sqlx-macros-core v0.7.4 target="sqlx_macros_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-macros-core v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_macros_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-macros-core-0.7.4/src/lib.rs", Edition2021) }
-  27.429013333s  INFO prepare_target{force=false package_id=sqlx-macros-core v0.7.4 target="sqlx_macros_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
-  27.430069083s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-sqlite v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_sqlite", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-sqlite-0.7.4/src/lib.rs", Edition2021) }
-  27.430073000s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
-  27.433064125s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/Build/TargetInner { name_inferred: true, ..: lib_target("libsqlite3_sys", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/src/lib.rs", Edition2021) }
-  27.433067875s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052654, nanos: 380277946 }, max_mtime: FileTime { seconds: 1762051575, nanos: 324385531 } })
-  27.433552500s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/build.rs", Edition2021) }
-  27.433556041s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
-  27.436312125s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-sqlite v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx_sqlite", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-sqlite-0.7.4/src/lib.rs", Edition2021) }
-  27.436318000s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
-  27.437437833s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("libsqlite3_sys", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/src/lib.rs", Edition2021) }
-  27.437442625s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052654, nanos: 380277946 }, max_mtime: FileTime { seconds: 1762051591, nanos: 839040206 } })
-  27.438327541s  INFO prepare_target{force=false package_id=tauri v1.8.3 target="tauri"}: cargo::core::compiler::fingerprint: fingerprint dirty for tauri v1.8.3/Check { test: false }/TargetInner { ..: lib_target("tauri", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-1.8.3/src/lib.rs", Edition2021) }
-  27.438331041s  INFO prepare_target{force=false package_id=tauri v1.8.3 target="tauri"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rfd" })
-  27.439733041s  INFO prepare_target{force=false package_id=cocoa v0.24.1 target="cocoa"}: cargo::core::compiler::fingerprint: fingerprint dirty for cocoa v0.24.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("cocoa", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cocoa-0.24.1/src/lib.rs", Edition2015) }
-  27.439736541s  INFO prepare_target{force=false package_id=cocoa v0.24.1 target="cocoa"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
-  27.440843666s  INFO prepare_target{force=false package_id=cocoa-foundation v0.1.2 target="cocoa_foundation"}: cargo::core::compiler::fingerprint: fingerprint dirty for cocoa-foundation v0.1.2/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("cocoa_foundation", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cocoa-foundation-0.1.2/src/lib.rs", Edition2015) }
-  27.440847541s  INFO prepare_target{force=false package_id=cocoa-foundation v0.1.2 target="cocoa_foundation"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
-  27.441336416s  INFO prepare_target{force=false package_id=objc v0.2.7 target="objc"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc v0.2.7/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc-0.2.7/src/lib.rs", Edition2015) }
-  27.441339666s  INFO prepare_target{force=false package_id=objc v0.2.7 target="objc"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc_exception" })
-  27.442185500s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="objc_exception"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_exception v0.1.2/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_exception", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2/src/lib.rs", Edition2015) }
-  27.442190333s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="objc_exception"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052646, nanos: 149493286 }, max_mtime: FileTime { seconds: 1762051583, nanos: 607873083 } })
-  27.442732750s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_exception v0.1.2/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2/build.rs", Edition2015) }
-  27.442736458s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
-  27.448432625s  INFO prepare_target{force=false package_id=rfd v0.10.0 target="rfd"}: cargo::core::compiler::fingerprint: fingerprint dirty for rfd v0.10.0/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rfd", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rfd-0.10.0/src/lib.rs", Edition2021) }
-  27.448436125s  INFO prepare_target{force=false package_id=rfd v0.10.0 target="rfd"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
-  27.448957333s  INFO prepare_target{force=false package_id=objc-foundation v0.1.1 target="objc_foundation"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc-foundation v0.1.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_foundation", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc-foundation-0.1.1/src/lib.rs", Edition2015) }
-  27.448960791s  INFO prepare_target{force=false package_id=objc-foundation v0.1.1 target="objc_foundation"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
-  27.449419291s  INFO prepare_target{force=false package_id=objc_id v0.1.1 target="objc_id"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_id v0.1.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_id", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_id-0.1.1/src/lib.rs", Edition2015) }
-  27.449424125s  INFO prepare_target{force=false package_id=objc_id v0.1.1 target="objc_id"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
-  27.458782166s  INFO prepare_target{force=false package_id=tauri-runtime-wry v0.14.11 target="tauri_runtime_wry"}: cargo::core::compiler::fingerprint: fingerprint dirty for tauri-runtime-wry v0.14.11/Check { test: false }/TargetInner { ..: lib_target("tauri_runtime_wry", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-wry-0.14.11/src/lib.rs", Edition2021) }
-  27.458786416s  INFO prepare_target{force=false package_id=tauri-runtime-wry v0.14.11 target="tauri_runtime_wry"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "wry" })
-  27.459506291s  INFO prepare_target{force=false package_id=wry v0.24.11 target="wry"}: cargo::core::compiler::fingerprint: fingerprint dirty for wry v0.24.11/Check { test: false }/TargetInner { ..: lib_target("wry", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wry-0.24.11/src/lib.rs", Edition2021) }
-  27.459510458s  INFO prepare_target{force=false package_id=wry v0.24.11 target="wry"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "tao" })
-  27.460198291s  INFO prepare_target{force=false package_id=tao v0.16.10 target="tao"}: cargo::core::compiler::fingerprint: fingerprint dirty for tao v0.16.10/Check { test: false }/TargetInner { ..: lib_target("tao", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10/src/lib.rs", Edition2021) }
-  27.460201666s  INFO prepare_target{force=false package_id=tao v0.16.10 target="tao"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762052658, nanos: 427095609 }, max_mtime: FileTime { seconds: 1762051591, nanos: 153839193 } })
-  27.461444750s  INFO prepare_target{force=false package_id=tao v0.16.10 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for tao v0.16.10/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10/build.rs", Edition2021) }
-  27.461448125s  INFO prepare_target{force=false package_id=tao v0.16.10 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
-  27.463169791s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: fingerprint dirty for basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri)/Check { test: true }/TargetInner { name: "basic-trading-journal", doc: true, ..: with_path("/Users/corgi/dev/basictradingjournal/src-tauri/src/main.rs", Edition2021) }
-  27.463173625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "tauri" })
+   3.428408458s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.227461048s > 1762052677.847644991s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14"
+   3.438493583s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.227461048s > 1762096982.594874456s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14"
+   3.445664875s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.235070432s > 1762096982.759280203s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0"
+   3.447700625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.235070432s > 1762052678.706120781s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0"
+   3.448900833s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.230595615s > 1762052676.302422294s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2"
+   3.479829583s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: dependency on `build_script_build` is newer than we are 1762096987.238740357s > 1762052678.837443157s "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10"
+   3.480041958s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: fingerprint error for basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri)/Check { test: false }/TargetInner { name: "basic-trading-journal", doc: true, ..: with_path("/Users/corgi/dev/basictradingjournal/src-tauri/src/main.rs", Edition2021) }
+   3.480067625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint:     err: failed to read `/Users/corgi/dev/basictradingjournal/src-tauri/target/debug/.fingerprint/basic-trading-journal-4105b548bfcbf823/bin-basic-trading-journal`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: cargo_util::paths::read_bytes
+   2: cargo_util::paths::read
+   3: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   4: cargo::core::compiler::fingerprint::prepare_target
+   5: cargo::core::compiler::compile
+   6: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   7: cargo::ops::cargo_compile::compile_ws
+   8: cargo::ops::cargo_compile::compile_with_exec
+   9: cargo::ops::cargo_compile::compile
+  10: cargo::commands::check::exec
+  11: <cargo::cli::Exec>::exec
+  12: cargo::main
+  13: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  14: std::rt::lang_start::<()>::{closure#0}
+  15: std::rt::lang_start_internal
+  16: _main
+   3.529469625s  INFO prepare_target{force=false package_id=dirs v5.0.1 target="dirs"}: cargo::core::compiler::fingerprint: fingerprint error for dirs v5.0.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("dirs", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dirs-5.0.1/src/lib.rs", Edition2015) }
+   3.529502500s  INFO prepare_target{force=false package_id=dirs v5.0.1 target="dirs"}: cargo::core::compiler::fingerprint:     err: failed to read `/Users/corgi/dev/basictradingjournal/src-tauri/target/debug/.fingerprint/dirs-3f3fdd0fbb3592fc/lib-dirs`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: cargo_util::paths::read_bytes
+   2: cargo_util::paths::read
+   3: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   4: cargo::core::compiler::fingerprint::prepare_target
+   5: cargo::core::compiler::compile
+   6: cargo::core::compiler::compile
+   7: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   8: cargo::ops::cargo_compile::compile_ws
+   9: cargo::ops::cargo_compile::compile_with_exec
+  10: cargo::ops::cargo_compile::compile
+  11: cargo::commands::check::exec
+  12: <cargo::cli::Exec>::exec
+  13: cargo::main
+  14: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  15: std::rt::lang_start::<()>::{closure#0}
+  16: std::rt::lang_start_internal
+  17: _main
+   3.529740958s  INFO prepare_target{force=false package_id=dirs-sys v0.4.1 target="dirs_sys"}: cargo::core::compiler::fingerprint: fingerprint error for dirs-sys v0.4.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("dirs_sys", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/dirs-sys-0.4.1/src/lib.rs", Edition2015) }
+   3.529747125s  INFO prepare_target{force=false package_id=dirs-sys v0.4.1 target="dirs_sys"}: cargo::core::compiler::fingerprint:     err: failed to read `/Users/corgi/dev/basictradingjournal/src-tauri/target/debug/.fingerprint/dirs-sys-d08257c353dbbe22/lib-dirs_sys`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: cargo_util::paths::read_bytes
+   2: cargo_util::paths::read
+   3: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   4: cargo::core::compiler::fingerprint::prepare_target
+   5: cargo::core::compiler::compile
+   6: cargo::core::compiler::compile
+   7: cargo::core::compiler::compile
+   8: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   9: cargo::ops::cargo_compile::compile_ws
+  10: cargo::ops::cargo_compile::compile_with_exec
+  11: cargo::ops::cargo_compile::compile
+  12: cargo::commands::check::exec
+  13: <cargo::cli::Exec>::exec
+  14: cargo::main
+  15: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  16: std::rt::lang_start::<()>::{closure#0}
+  17: std::rt::lang_start_internal
+  18: _main
+   3.530126708s  INFO prepare_target{force=false package_id=option-ext v0.2.0 target="option_ext"}: cargo::core::compiler::fingerprint: fingerprint error for option-ext v0.2.0/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("option_ext", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/option-ext-0.2.0/src/lib.rs", Edition2015) }
+   3.530132958s  INFO prepare_target{force=false package_id=option-ext v0.2.0 target="option_ext"}: cargo::core::compiler::fingerprint:     err: failed to read `/Users/corgi/dev/basictradingjournal/src-tauri/target/debug/.fingerprint/option-ext-5f2345dd38f9ec86/lib-option_ext`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: cargo_util::paths::read_bytes
+   2: cargo_util::paths::read
+   3: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   4: cargo::core::compiler::fingerprint::prepare_target
+   5: cargo::core::compiler::compile
+   6: cargo::core::compiler::compile
+   7: cargo::core::compiler::compile
+   8: cargo::core::compiler::compile
+   9: <cargo::core::compiler::build_runner::BuildRunner>::compile
+  10: cargo::ops::cargo_compile::compile_ws
+  11: cargo::ops::cargo_compile::compile_with_exec
+  12: cargo::ops::cargo_compile::compile
+  13: cargo::commands::check::exec
+  14: <cargo::cli::Exec>::exec
+  15: cargo::main
+  16: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  17: std::rt::lang_start::<()>::{closure#0}
+  18: std::rt::lang_start_internal
+  19: _main
+   3.545975583s  INFO prepare_target{force=false package_id=sqlx v0.7.4 target="sqlx"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-0.7.4/src/lib.rs", Edition2021) }
+   3.545995208s  INFO prepare_target{force=false package_id=sqlx v0.7.4 target="sqlx"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_macros" })
+   3.548437666s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-core v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-core-0.7.4/src/lib.rs", Edition2021) }
+   3.548451416s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rustls" })
+   3.553172583s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rustls", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/src/lib.rs", Edition2021) }
+   3.553189541s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sct" })
+   3.554239083s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/Check { test: false }/TargetInner { ..: lib_target("ring", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/lib.rs", Edition2021) }
+   3.554253291s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 227461048 }, max_mtime: FileTime { seconds: 1762052677, nanos: 847644991 } })
+   3.555017666s  INFO prepare_target{force=false package_id=ring v0.17.14 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/build.rs", Edition2021) }
+   3.555040125s  INFO prepare_target{force=false package_id=ring v0.17.14 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
+   3.555532583s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/build.rs", Edition2021) }
+   3.555540708s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: UnitDependencyInfoChanged { old_name: "build_script_build", old_fingerprint: 12010441589832861424, new_name: "build_script_build", new_fingerprint: 17346670298670694180 }
+   3.555998791s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls-webpki v0.101.7/Check { test: false }/TargetInner { ..: lib_target("webpki", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.101.7/src/lib.rs", Edition2021) }
+   3.556007041s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
+   3.557322500s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint: fingerprint dirty for sct v0.7.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sct", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sct-0.7.1/src/lib.rs", Edition2021) }
+   3.557334375s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
+   3.563310458s  INFO prepare_target{force=false package_id=sqlx-macros v0.7.4 target="sqlx_macros"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-macros v0.7.4/Build/TargetInner { name_inferred: true, for_host: true, proc_macro: true, ..: lib_target("sqlx_macros", ["proc-macro"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-macros-0.7.4/src/lib.rs", Edition2021) }
+   3.563324166s  INFO prepare_target{force=false package_id=sqlx-macros v0.7.4 target="sqlx_macros"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
+   3.564186291s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-core v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-core-0.7.4/src/lib.rs", Edition2021) }
+   3.564196375s  INFO prepare_target{force=false package_id=sqlx-core v0.7.4 target="sqlx_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rustls" })
+   3.569004333s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls v0.21.12/Build/TargetInner { name_inferred: true, ..: lib_target("rustls", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-0.21.12/src/lib.rs", Edition2021) }
+   3.569019708s  INFO prepare_target{force=false package_id=rustls v0.21.12 target="rustls"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sct" })
+   3.569949916s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint: fingerprint dirty for ring v0.17.14/Build/TargetInner { ..: lib_target("ring", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/ring-0.17.14/src/lib.rs", Edition2021) }
+   3.569960750s  INFO prepare_target{force=false package_id=ring v0.17.14 target="ring"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 227461048 }, max_mtime: FileTime { seconds: 1762096982, nanos: 594874456 } })
+   3.571013583s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint: fingerprint dirty for rustls-webpki v0.101.7/Build/TargetInner { ..: lib_target("webpki", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rustls-webpki-0.101.7/src/lib.rs", Edition2021) }
+   3.571026791s  INFO prepare_target{force=false package_id=rustls-webpki v0.101.7 target="webpki"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
+   3.571523833s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint: fingerprint dirty for sct v0.7.1/Build/TargetInner { name_inferred: true, ..: lib_target("sct", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sct-0.7.1/src/lib.rs", Edition2021) }
+   3.571534833s  INFO prepare_target{force=false package_id=sct v0.7.1 target="sct"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "ring" })
+   3.575097041s  INFO prepare_target{force=false package_id=sqlx-macros-core v0.7.4 target="sqlx_macros_core"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-macros-core v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_macros_core", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-macros-core-0.7.4/src/lib.rs", Edition2021) }
+   3.575110666s  INFO prepare_target{force=false package_id=sqlx-macros-core v0.7.4 target="sqlx_macros_core"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
+   3.577034000s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-sqlite v0.7.4/Build/TargetInner { name_inferred: true, ..: lib_target("sqlx_sqlite", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-sqlite-0.7.4/src/lib.rs", Edition2021) }
+   3.577067791s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
+   3.579904083s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/Build/TargetInner { name_inferred: true, ..: lib_target("libsqlite3_sys", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/src/lib.rs", Edition2021) }
+   3.579916875s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 235070432 }, max_mtime: FileTime { seconds: 1762096982, nanos: 759280203 } })
+   3.580210208s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/build.rs", Edition2021) }
+   3.580216250s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
+   3.581935000s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint: fingerprint dirty for sqlx-sqlite v0.7.4/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("sqlx_sqlite", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/sqlx-sqlite-0.7.4/src/lib.rs", Edition2021) }
+   3.581948000s  INFO prepare_target{force=false package_id=sqlx-sqlite v0.7.4 target="sqlx_sqlite"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "sqlx_core" })
+   3.583318333s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint: fingerprint dirty for libsqlite3-sys v0.27.0/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("libsqlite3_sys", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.27.0/src/lib.rs", Edition2021) }
+   3.583328250s  INFO prepare_target{force=false package_id=libsqlite3-sys v0.27.0 target="libsqlite3_sys"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 235070432 }, max_mtime: FileTime { seconds: 1762052678, nanos: 706120781 } })
+   3.584663583s  INFO prepare_target{force=false package_id=tauri v1.8.3 target="tauri"}: cargo::core::compiler::fingerprint: fingerprint dirty for tauri v1.8.3/Check { test: false }/TargetInner { ..: lib_target("tauri", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-1.8.3/src/lib.rs", Edition2021) }
+   3.584674916s  INFO prepare_target{force=false package_id=tauri v1.8.3 target="tauri"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "rfd" })
+   3.586585333s  INFO prepare_target{force=false package_id=cocoa v0.24.1 target="cocoa"}: cargo::core::compiler::fingerprint: fingerprint dirty for cocoa v0.24.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("cocoa", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cocoa-0.24.1/src/lib.rs", Edition2015) }
+   3.586598416s  INFO prepare_target{force=false package_id=cocoa v0.24.1 target="cocoa"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
+   3.588458750s  INFO prepare_target{force=false package_id=cocoa-foundation v0.1.2 target="cocoa_foundation"}: cargo::core::compiler::fingerprint: fingerprint dirty for cocoa-foundation v0.1.2/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("cocoa_foundation", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/cocoa-foundation-0.1.2/src/lib.rs", Edition2015) }
+   3.588475250s  INFO prepare_target{force=false package_id=cocoa-foundation v0.1.2 target="cocoa_foundation"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
+   3.590335625s  INFO prepare_target{force=false package_id=objc v0.2.7 target="objc"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc v0.2.7/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc-0.2.7/src/lib.rs", Edition2015) }
+   3.590348541s  INFO prepare_target{force=false package_id=objc v0.2.7 target="objc"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc_exception" })
+   3.592887250s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="objc_exception"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_exception v0.1.2/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_exception", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2/src/lib.rs", Edition2015) }
+   3.592933833s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="objc_exception"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 230595615 }, max_mtime: FileTime { seconds: 1762052676, nanos: 302422294 } })
+   3.593943750s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_exception v0.1.2/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_exception-0.1.2/build.rs", Edition2015) }
+   3.593953791s  INFO prepare_target{force=false package_id=objc_exception v0.1.2 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
+   3.615368958s  INFO prepare_target{force=false package_id=rfd v0.10.0 target="rfd"}: cargo::core::compiler::fingerprint: fingerprint dirty for rfd v0.10.0/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("rfd", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rfd-0.10.0/src/lib.rs", Edition2021) }
+   3.615383875s  INFO prepare_target{force=false package_id=rfd v0.10.0 target="rfd"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
+   3.617177125s  INFO prepare_target{force=false package_id=objc-foundation v0.1.1 target="objc_foundation"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc-foundation v0.1.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_foundation", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc-foundation-0.1.1/src/lib.rs", Edition2015) }
+   3.617182500s  INFO prepare_target{force=false package_id=objc-foundation v0.1.1 target="objc_foundation"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
+   3.617853583s  INFO prepare_target{force=false package_id=objc_id v0.1.1 target="objc_id"}: cargo::core::compiler::fingerprint: fingerprint dirty for objc_id v0.1.1/Check { test: false }/TargetInner { name_inferred: true, ..: lib_target("objc_id", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/objc_id-0.1.1/src/lib.rs", Edition2015) }
+   3.617860416s  INFO prepare_target{force=false package_id=objc_id v0.1.1 target="objc_id"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "objc" })
+   3.634721291s  INFO prepare_target{force=false package_id=tauri-runtime-wry v0.14.11 target="tauri_runtime_wry"}: cargo::core::compiler::fingerprint: fingerprint dirty for tauri-runtime-wry v0.14.11/Check { test: false }/TargetInner { ..: lib_target("tauri_runtime_wry", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tauri-runtime-wry-0.14.11/src/lib.rs", Edition2021) }
+   3.634737750s  INFO prepare_target{force=false package_id=tauri-runtime-wry v0.14.11 target="tauri_runtime_wry"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "wry" })
+   3.636186291s  INFO prepare_target{force=false package_id=wry v0.24.11 target="wry"}: cargo::core::compiler::fingerprint: fingerprint dirty for wry v0.24.11/Check { test: false }/TargetInner { ..: lib_target("wry", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/wry-0.24.11/src/lib.rs", Edition2021) }
+   3.636192291s  INFO prepare_target{force=false package_id=wry v0.24.11 target="wry"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDepFingerprint { name: "tao" })
+   3.637111625s  INFO prepare_target{force=false package_id=tao v0.16.10 target="tao"}: cargo::core::compiler::fingerprint: fingerprint dirty for tao v0.16.10/Check { test: false }/TargetInner { ..: lib_target("tao", ["lib"], "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10/src/lib.rs", Edition2021) }
+   3.637119041s  INFO prepare_target{force=false package_id=tao v0.16.10 target="tao"}: cargo::core::compiler::fingerprint:     dirty: FsStatusOutdated(StaleDependency { name: "build_script_build", dep_mtime: FileTime { seconds: 1762096987, nanos: 238740357 }, max_mtime: FileTime { seconds: 1762052678, nanos: 837443157 } })
+   3.638870125s  INFO prepare_target{force=false package_id=tao v0.16.10 target="build-script-build"}: cargo::core::compiler::fingerprint: fingerprint dirty for tao v0.16.10/RunCustomBuild/TargetInner { ..: custom_build_target("build-script-build", "/Users/corgi/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/tao-0.16.10/build.rs", Edition2021) }
+   3.638877875s  INFO prepare_target{force=false package_id=tao v0.16.10 target="build-script-build"}: cargo::core::compiler::fingerprint:     dirty: EnvVarChanged { name: "MACOSX_DEPLOYMENT_TARGET", old_value: Some("10.13"), new_value: None }
+   3.640514625s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint: fingerprint error for basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri)/Check { test: true }/TargetInner { name: "basic-trading-journal", doc: true, ..: with_path("/Users/corgi/dev/basictradingjournal/src-tauri/src/main.rs", Edition2021) }
+   3.640527916s  INFO prepare_target{force=false package_id=basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri) target="basic-trading-journal"}: cargo::core::compiler::fingerprint:     err: failed to read `/Users/corgi/dev/basictradingjournal/src-tauri/target/debug/.fingerprint/basic-trading-journal-58d03e7f649bf0eb/test-bin-basic-trading-journal`
+
+Caused by:
+    No such file or directory (os error 2)
+
+Stack backtrace:
+   0: std::backtrace::Backtrace::create
+   1: cargo_util::paths::read_bytes
+   2: cargo_util::paths::read
+   3: cargo::core::compiler::fingerprint::_compare_old_fingerprint
+   4: cargo::core::compiler::fingerprint::prepare_target
+   5: cargo::core::compiler::compile
+   6: <cargo::core::compiler::build_runner::BuildRunner>::compile
+   7: cargo::ops::cargo_compile::compile_ws
+   8: cargo::ops::cargo_compile::compile_with_exec
+   9: cargo::ops::cargo_compile::compile
+  10: cargo::commands::check::exec
+  11: <cargo::cli::Exec>::exec
+  12: cargo::main
+  13: std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()>
+  14: std::rt::lang_start::<()>::{closure#0}
+  15: std::rt::lang_start_internal
+  16: _main
    Compiling ring v0.17.14
    Compiling objc_exception v0.1.2
    Compiling libsqlite3-sys v0.27.0
    Compiling tao v0.16.10
+    Checking option-ext v0.2.0
+    Checking dirs-sys v0.4.1
+    Checking dirs v5.0.1
     Checking objc v0.2.7
-    Checking objc_id v0.1.1
     Checking cocoa-foundation v0.1.2
+    Checking objc_id v0.1.1
     Checking objc-foundation v0.1.1
     Checking rfd v0.10.0
     Checking cocoa v0.24.1
@@ -97,6 +222,4 @@
    Compiling sqlx-macros v0.7.4
     Checking sqlx v0.7.4
     Checking basic-trading-journal v0.1.0 (/Users/corgi/dev/basictradingjournal/src-tauri)
-error: could not compile `basic-trading-journal` (bin "basic-trading-journal" test) due to 1 previous error
-warning: build failed, waiting for other jobs to finish...
-error: could not compile `basic-trading-journal` (bin "basic-trading-journal") due to 1 previous error
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.82s

@@ -11,7 +11,7 @@ mod database;
 mod price_engine;
 mod providers;
 
-use database::{Database, TradeWithAsset, TradeAnalytics, TradeWithLegs, TradeLeg, Strategy, MistakeCategory, TradeWithDetails, Screenshot, UserStats, Achievement, UserAchievement};
+use database::{Database, TradeWithAsset, TradeAnalytics, TradeWithLegs, TradeLeg, Strategy, MistakeCategory, TradeWithDetails, Screenshot, UserStats, Achievement, UserAchievement, UserPreferences};
 use price_engine::{PriceEngine, ProviderConfig, Price};
 use providers::{YahooFinanceProvider, CryptoProvider, PolymarketProvider, KalshiProvider};
 use providers::hyperliquid::HyperliquidClient;
@@ -1215,6 +1215,64 @@ async fn get_hyperliquid_positions(
         .map_err(|e| format!("Failed to serialize positions: {}", e))
 }
 
+// User Preferences
+#[tauri::command]
+async fn get_user_preferences(db_state: State<'_, DbState>) -> Result<UserPreferences, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .get_user_preferences()
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn save_user_preferences(
+    db_state: State<'_, DbState>,
+    preferences: UserPreferences,
+) -> Result<String, String> {
+    let db_guard = db_state.lock().await;
+    let database = db_guard.as_ref().ok_or("Database not initialized")?;
+
+    database
+        .save_user_preferences(&preferences)
+        .await
+        .map_err(|e| e.to_string())?;
+
+    Ok("Preferences saved successfully".to_string())
+}
+
+// Database Backup
+#[tauri::command]
+async fn backup_database(app_handle: AppHandle) -> Result<String, String> {
+    use std::path::PathBuf;
+    use tauri::api::dialog::blocking::FileDialogBuilder;
+
+    // Get home directory and database path
+    let home = dirs::home_dir().ok_or("Failed to get home directory")?;
+    let db_path = home.join("TradingJournal").join("journal.db");
+
+    if !db_path.exists() {
+        return Err("Database file not found".to_string());
+    }
+
+    // Open file save dialog
+    let save_path = FileDialogBuilder::new()
+        .set_file_name(&format!("trading_journal_backup_{}.db", chrono::Utc::now().format("%Y%m%d_%H%M%S")))
+        .save_file();
+
+    if let Some(path) = save_path {
+        // Copy database file
+        std::fs::copy(&db_path, &path)
+            .map_err(|e| format!("Failed to backup database: {}", e))?;
+
+        Ok(format!("Database backed up to: {}", path.display()))
+    } else {
+        Err("Backup cancelled".to_string())
+    }
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Arc::new(Mutex::new(None)) as DbState)
@@ -1312,7 +1370,12 @@ fn main() {
             update_hyperliquid_wallet,
             disconnect_hyperliquid_wallet,
             sync_hyperliquid_wallet,
-            get_hyperliquid_positions
+            get_hyperliquid_positions,
+            // User Preferences
+            get_user_preferences,
+            save_user_preferences,
+            // Database Backup
+            backup_database
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

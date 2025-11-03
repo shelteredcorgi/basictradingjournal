@@ -166,10 +166,10 @@
 			role="dialog"
 		>
 			<div class="flex justify-between items-center mb-6 border-b border-terminal-border pb-4">
-				<h2 class="text-xl font-terminal text-bloomberg-white">HYPERLIQUID WALLET TRACKING</h2>
+				<h2 class="text-xl font-terminal text-terminal-text">HYPERLIQUID WALLET TRACKING</h2>
 				<button
 					on:click={closeModal}
-					class="text-bloomberg-gray hover:text-bloomberg-orange text-2xl leading-none font-terminal"
+					class="text-terminal-muted hover:text-primary text-2xl leading-none font-terminal"
 				>
 					[X]
 				</button>
@@ -183,10 +183,10 @@
 
 			<!-- Add Wallet Form -->
 			<div class="mb-6 terminal-border border p-4 rounded">
-				<h3 class="text-lg font-terminal text-bloomberg-white mb-4">Add Wallet</h3>
+				<h3 class="text-lg font-terminal text-terminal-text mb-4">Add Wallet</h3>
 				<div class="space-y-3">
 					<div>
-						<label class="block text-sm font-terminal text-bloomberg-gray mb-1">
+						<label class="block text-sm font-terminal text-terminal-muted mb-1">
 							Wallet Address
 						</label>
 						<input
@@ -197,7 +197,7 @@
 						/>
 					</div>
 					<div>
-						<label class="block text-sm font-terminal text-bloomberg-gray mb-1">
+						<label class="block text-sm font-terminal text-terminal-muted mb-1">
 							Name (Optional)
 						</label>
 						<input
@@ -210,7 +210,7 @@
 					<button
 						on:click={addWallet}
 						disabled={isAdding || !newWalletAddress.trim()}
-						class="w-full px-4 py-2 bg-bloomberg-blue hover:bg-bloomberg-orange disabled:bg-gray-600 disabled:opacity-50 text-terminal-black terminal-border font-terminal transition-colors"
+						class="w-full px-4 py-2 bg-primary hover:bg-primary disabled:bg-gray-600 disabled:opacity-50 text-terminal-black terminal-border font-terminal transition-colors"
 					>
 						{isAdding ? 'Adding...' : 'Add Wallet'}
 					</button>
@@ -219,12 +219,12 @@
 
 			<!-- Wallets List -->
 			<div>
-				<h3 class="text-lg font-terminal text-bloomberg-white mb-4">Connected Wallets</h3>
+				<h3 class="text-lg font-terminal text-terminal-text mb-4">Connected Wallets</h3>
 
 				{#if isLoading}
-					<div class="text-center py-8 text-bloomberg-gray">Loading...</div>
+					<div class="text-center py-8 text-terminal-muted">Loading...</div>
 				{:else if wallets.length === 0}
-					<div class="text-center py-8 text-bloomberg-gray terminal-border border rounded">
+					<div class="text-center py-8 text-terminal-muted terminal-border border rounded">
 						No wallets connected. Add a wallet above to start tracking.
 					</div>
 				{:else}
@@ -234,14 +234,14 @@
 								<div class="flex justify-between items-start mb-3">
 									<div class="flex-1">
 										<div class="flex items-center gap-2 mb-1">
-											<h4 class="font-terminal text-bloomberg-white">
+											<h4 class="font-terminal text-terminal-text">
 												{wallet.name || 'Unnamed Wallet'}
 											</h4>
-											<span class="text-xs text-bloomberg-gray font-mono">
+											<span class="text-xs text-terminal-muted font-mono">
 												{wallet.address.slice(0, 6)}...{wallet.address.slice(-4)}
 											</span>
 										</div>
-										<p class="text-xs text-bloomberg-gray mb-2">
+										<p class="text-xs text-terminal-muted mb-2">
 											Last sync: {formatDate(wallet.last_sync_at)}
 										</p>
 									</div>
@@ -278,7 +278,7 @@
 
 									<button
 										on:click={() => syncWallet(wallet.id)}
-										class="px-3 py-1 bg-bloomberg-blue hover:bg-bloomberg-orange text-terminal-black terminal-border font-terminal text-sm transition-colors"
+										class="px-3 py-1 bg-primary hover:bg-primary text-terminal-black terminal-border font-terminal text-sm transition-colors"
 									>
 										Sync Now
 									</button>

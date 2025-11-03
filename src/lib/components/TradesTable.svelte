@@ -26,15 +26,25 @@
 	let trades: TradeWithAsset[] = [];
 	let loading = true;
 	let error: string | null = null;
+	let dbInitialized = false;
 
-	onMount(() => {
-		loadTrades();
+	onMount(async () => {
+		// Ensure database is initialized first
+		try {
+			await invoke('init_database');
+			dbInitialized = true;
+			loadTrades();
+		} catch (err) {
+			console.error('Failed to initialize database:', err);
+			error = 'Failed to initialize database. Please refresh the page.';
+			loading = false;
+		}
 	});
 
 	// Debounce filter changes to prevent excessive API calls
 	let filterTimeout: NodeJS.Timeout;
 	$: {
-		if (typeof window !== 'undefined') {
+		if (typeof window !== 'undefined' && dbInitialized) {
 			clearTimeout(filterTimeout);
 			filterTimeout = setTimeout(() => {
 				loadTrades();
@@ -43,8 +53,8 @@
 	}
 
 	async function loadTrades() {
-		// Only load trades in browser environment
-		if (typeof window === 'undefined') return;
+		// Only load trades in browser environment and after DB init
+		if (typeof window === 'undefined' || !dbInitialized) return;
 
 		try {
 			loading = true;
@@ -78,12 +88,12 @@
 		switch (direction) {
 			case 'long':
 			case 'yes':
-				return 'text-bloomberg-green';
+				return 'text-success';
 			case 'short':
 			case 'no':
-				return 'text-bloomberg-red';
+				return 'text-danger';
 			default:
-				return 'text-bloomberg-gray';
+				return 'text-terminal-muted';
 		}
 	}
 
@@ -103,7 +113,7 @@
 	}
 
 	function getStatusColor(trade: TradeWithAsset): string {
-		return trade.closed_at ? 'text-bloomberg-gray' : 'text-bloomberg-amber';
+		return trade.closed_at ? 'text-terminal-muted' : 'text-warning';
 	}
 
 	function getStatusText(trade: TradeWithAsset): string {
@@ -111,7 +121,7 @@
 	}
 
 	function getMarketTypeColor(marketType: string): string {
-		return marketType === 'prediction' ? 'text-bloomberg-orange' : 'text-bloomberg-blue';
+		return marketType === 'prediction' ? 'text-primary' : 'text-primary';
 	}
 
 	function getMarketTypeSymbol(marketType: string): string {
@@ -123,14 +133,14 @@
 	<!-- Header -->
 	<div class="px-6 py-4 border-b border-terminal-border">
 		<div class="flex justify-between items-center">
-			<h2 class="text-lg font-terminal text-bloomberg-white">RECENT TRADES</h2>
+			<h2 class="text-lg font-terminal text-terminal-text">RECENT TRADES</h2>
 			<div class="flex items-center gap-2">
-				<span class="text-sm text-bloomberg-gray font-terminal">
+				<span class="text-sm text-terminal-muted font-terminal">
 					{trades.length} TRADE{trades.length !== 1 ? 'S' : ''}
 				</span>
 				<button
 					on:click={loadTrades}
-					class="text-bloomberg-blue hover:text-bloomberg-orange text-sm font-terminal"
+					class="text-primary hover:text-primary text-sm font-terminal"
 					disabled={loading}
 				>
 					{loading ? 'LOADING...' : 'REFRESH'}
@@ -142,31 +152,31 @@
 	<!-- Table -->
 	<div class="overflow-x-auto">
 		{#if loading}
-			<div class="px-6 py-8 text-center text-bloomberg-gray font-terminal">
-				<div class="text-bloomberg-amber mb-2">[LOADING...]</div>
+			<div class="px-6 py-8 text-center text-terminal-muted font-terminal">
+				<div class="text-warning mb-2">[LOADING...]</div>
 				LOADING TRADES...
 			</div>
 		{:else if error}
-			<div class="px-6 py-8 text-center text-bloomberg-red font-terminal">
+			<div class="px-6 py-8 text-center text-danger font-terminal">
 				<div class="mb-2">[ERROR] FAILED TO LOAD TRADES</div>
-				<div class="text-sm text-bloomberg-gray">{error}</div>
+				<div class="text-sm text-terminal-muted">{error}</div>
 				<button
 					on:click={loadTrades}
-					class="mt-3 px-4 py-2 bg-bloomberg-red hover:bg-bloomberg-orange text-terminal-black terminal-border text-sm font-terminal"
+					class="mt-3 px-4 py-2 bg-danger hover:bg-primary text-terminal-black terminal-border text-sm font-terminal"
 				>
 					RETRY
 				</button>
 			</div>
 		{:else if trades.length === 0}
-			<div class="px-6 py-8 text-center text-bloomberg-gray font-terminal">
-				<div class="text-4xl mb-4 text-bloomberg-amber">[NO DATA]</div>
+			<div class="px-6 py-8 text-center text-terminal-muted font-terminal">
+				<div class="text-4xl mb-4 text-warning">[NO DATA]</div>
 				<div class="text-lg mb-2">NO TRADES YET</div>
 				<div class="text-sm">Click "QUICK ADD" to log your first trade</div>
 			</div>
 		{:else}
 			<table class="w-full font-terminal">
 				<thead class="bg-terminal-dark">
-					<tr class="text-left text-xs font-terminal text-bloomberg-gray uppercase tracking-wider border-b border-terminal-border">
+					<tr class="text-left text-xs font-terminal text-terminal-muted uppercase tracking-wider border-b border-terminal-border">
 						<th class="px-6 py-3">ASSET</th>
 						<th class="px-6 py-3">TYPE</th>
 						<th class="px-6 py-3">DIRECTION</th>
@@ -182,17 +192,17 @@
 						<tr class="hover:bg-terminal-dark transition-colors cursor-pointer">
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center">
-									<div class="text-sm font-terminal text-bloomberg-white">
+									<div class="text-sm font-terminal text-terminal-text">
 										{trade.symbol}
 									</div>
-									<div class="text-xs text-bloomberg-gray ml-2 font-terminal">
+									<div class="text-xs text-terminal-muted ml-2 font-terminal">
 										{trade.asset_type.toUpperCase()}
 									</div>
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="flex items-center">
-									<span class="text-lg mr-1 text-bloomberg-amber font-terminal">{getMarketTypeSymbol(trade.market_type)}</span>
+									<span class="text-lg mr-1 text-warning font-terminal">{getMarketTypeSymbol(trade.market_type)}</span>
 									<span class="text-sm {getMarketTypeColor(trade.market_type)} uppercase font-terminal">
 										{trade.market_type}
 									</span>
@@ -207,25 +217,25 @@
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
-								<div class="text-sm text-bloomberg-white font-terminal">
+								<div class="text-sm text-terminal-text font-terminal">
 									{#if trade.current_position_size && trade.avg_entry_price}
 										<div class="font-terminal">{trade.current_position_size} @ ${trade.avg_entry_price.toFixed(2)}</div>
 										{#if trade.liquidation_price}
-											<div class="text-xs text-bloomberg-red font-terminal">LIQ: ${trade.liquidation_price.toFixed(2)}</div>
+											<div class="text-xs text-danger font-terminal">LIQ: ${trade.liquidation_price.toFixed(2)}</div>
 										{/if}
 									{:else}
-										<span class="text-bloomberg-gray font-terminal">---</span>
+										<span class="text-terminal-muted font-terminal">---</span>
 									{/if}
 								</div>
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
 								<div class="text-sm font-terminal">
 									{#if trade.leverage}
-										<span class="px-2 py-1 bg-bloomberg-orange text-terminal-black terminal-border text-xs font-terminal">
+										<span class="px-2 py-1 bg-primary text-terminal-black terminal-border text-xs font-terminal">
 											{trade.leverage}X
 										</span>
 									{:else}
-										<span class="text-bloomberg-gray font-terminal">SPOT</span>
+										<span class="text-terminal-muted font-terminal">SPOT</span>
 									{/if}
 								</div>
 							</td>
@@ -234,13 +244,13 @@
 									{getStatusText(trade).toUpperCase()}
 								</span>
 							</td>
-							<td class="px-6 py-4 whitespace-nowrap text-sm text-bloomberg-gray font-terminal">
+							<td class="px-6 py-4 whitespace-nowrap text-sm text-terminal-muted font-terminal">
 								{formatDate(trade.opened_at)}
 							</td>
 							<td class="px-6 py-4 whitespace-nowrap">
 								<a
 									href="/trade/{trade.id}"
-									class="text-bloomberg-blue hover:text-bloomberg-orange transition-colors font-terminal text-sm"
+									class="text-primary hover:text-primary transition-colors font-terminal text-sm"
 									on:click|stopPropagation
 								>
 									VIEW DETAILS >

@@ -39,11 +39,11 @@
 </svelte:head>
 
 <!-- Skip to content link for accessibility -->
-<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-bloomberg-blue text-terminal-black px-4 py-2 terminal-border z-50 font-terminal">
+<a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-primary text-terminal-black px-4 py-2 terminal-border z-50 font-terminal">
 	Skip to content
 </a>
 
-<main id="main-content" class="min-h-screen w-full bg-terminal-black text-bloomberg-white font-terminal">
+<main id="main-content" class="min-h-screen w-full bg-terminal-black text-terminal-text font-terminal">
 	<slot />
 </main>
 

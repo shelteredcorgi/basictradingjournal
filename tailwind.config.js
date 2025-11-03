@@ -4,32 +4,18 @@ export default {
 	theme: {
 		extend: {
 			colors: {
-				// Bloomberg Terminal Color Palette
+				// Standardized color palette (max 5 colors)
 				'terminal': {
-					'black': '#000000',
-					'dark': '#1a1a1a',
-					'panel': '#2d2d2d',
-					'border': '#404040'
+					'black': '#000000',      // Background
+					'dark': '#1a1a1a',       // Panels/Cards
+					'border': '#404040',     // Borders
+					'text': '#FFFFFF',       // Primary text
+					'muted': '#CCCCCC'       // Secondary text
 				},
-				'bloomberg': {
-					'orange': '#FF6600',
-					'blue': '#0066CC',
-					'amber': '#FFBF00',
-					'green': '#00FF00',
-					'red': '#FF0000',
-					'white': '#FFFFFF',
-					'gray': '#CCCCCC',
-					'dark-gray': '#666666'
-				},
-				// Keep some gray variants for compatibility
-				gray: {
-					900: '#000000', // Now maps to terminal black
-					800: '#1a1a1a', // Now maps to terminal dark
-					700: '#2d2d2d', // Now maps to terminal panel
-					600: '#404040', // Now maps to terminal border
-					400: '#CCCCCC', // Now maps to bloomberg gray
-					300: '#FFFFFF'  // Now maps to bloomberg white
-				}
+				'primary': '#FF6600',        // Orange - Main accent
+				'success': '#00FF00',        // Green - Wins/Positive
+				'warning': '#FFBF00',        // Amber - Warnings/Neutral
+				'danger': '#FF0000',         // Red - Losses/Errors
 			},
 			fontFamily: {
 				'terminal': ['Consolas', 'Monaco', 'Courier New', 'monospace'],

@@ -7,7 +7,7 @@
     "withGlobalTauri": false
   },
   "package": {
-    "productName": "Basic Trading Journal",
+    "productName": "Trading Journal",
     "version": "0.1.0"
   },
   "tauri": {
@@ -44,7 +44,7 @@
     "bundle": {
       "active": true,
       "targets": "all",
-      "identifier": "com.basictradingjournal.dev"
+      "identifier": "com.tradingjournal.app"
     },
     "security": {
       "csp": null
@@ -53,7 +53,7 @@
       {
         "fullscreen": false,
         "resizable": true,
-        "title": "Basic Trading Journal",
+        "title": "Trading Journal",
         "width": 1200,
         "height": 800,
         "minWidth": 800,
